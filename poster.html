@@ -11,7 +11,7 @@
 /* Alter Ego character select, poster version: a vertical 1080x1920 stage (for vertical video).
    Layout of the first poster version (poster-v1.html): a ring on the right edge, two rows of cards fanned around
    its left side, the fighter bottom left in front. Colours and background of William's Nov 27 "Alter Egos" poster:
-   black, a lime + pink grunge collage (rays, oval halftone, splash, swirls), black and lime silhouettes. */
+   black, a lime + pink grunge collage (rays, oval halftone, splash, swirls), black silhouettes. */
 @property --c { syntax: '<color>'; inherits: true; initial-value: #e8408f; }
 :root{
   color-scheme: dark;
@@ -78,9 +78,6 @@ html,body{height:100%;margin:0;background:#000;overflow:hidden}
 .card .in{position:absolute;inset:0}
 .card .face{position:absolute;inset:0;border-radius:6px;overflow:hidden;background:#fff;box-shadow:inset 0 0 0 3px var(--pink2)}
 .card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
-.card img.picked{opacity:0}
-.card.on img.picked{opacity:1}
-.card.on img.row{opacity:0}
 .card .gloss{position:absolute;inset:0;border-radius:6px;background:linear-gradient(180deg,rgba(255,255,255,.42) 0%,rgba(255,255,255,.08) 42%,transparent 43%);pointer-events:none}
 .card .badge{position:absolute;left:-14px;top:-16px;padding:5px 11px 3px;border-radius:999px;font:900 italic 21px/1 var(--hud);color:#fff;background:linear-gradient(180deg,#f190c0 0%,#e8408f 48%,#c42a74 52%,#ee5aa0 100%);box-shadow:0 0 0 2px #fff,0 0 14px rgba(232,64,143,.9);opacity:0;transform:scale(.6) rotate(calc(var(--r) * -1));transition:opacity .15s,transform .2s cubic-bezier(.25,1.6,.4,1)}
 .card.on{--s:1.12;z-index:40;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 22px var(--c))}
@@ -226,7 +223,7 @@ const CONFIG = {
   lyingX: 500, lyingLift: 330,  // a lying fighter (Nujum): centre x and how far above the floor
   ring: { x: 905, y: 800 },     // the ring's centre (its outer rings run off the right edge, like the poster; x ≤ 919 keeps the speaker whole)
   inner: { r: 462, w: 176, h: 232, tilt: 30 },   // black silhouettes, just outside the pale band
-  outer: { r: 724, w: 150, h: 198, tilt: 40 },   // lime silhouettes, outside the ring lines
+  outer: { r: 724, w: 150, h: 198, tilt: 40 },   // outside the ring lines
   arc: [256, 106],              // the fan runs from this angle to that one (degrees, 180 = left)
   hoverDelay: 60,               // ms the pointer rests on a card before it's picked (sweeping across doesn't flicker)
   // roster.js has the green poster's glow colours; this page swaps them for the Alter Egos poster's limes and pinks
@@ -373,10 +370,8 @@ ROSTER.forEach((f, k) => {
   const r = -row.tilt * Math.sin(2 * a) + ((k * 37) % 11 - 5) * .9;
   POS.set(k, [x - RC.x, y - RC.y]);
   const outer = row === CONFIG.outer, dir = `media/${attr(f.dir)}/`;
-  // inner row: black silhouettes; outer row: lime ones, black once picked (lime on a lime-tinted card wouldn't read)
-  const imgs = outer
-    ? `<img class="row" src="${dir}card_lime.webp" alt="${attr(f.name)}" draggable="false"><img class="picked" src="${dir}card_color.webp" alt="" draggable="false">`
-    : `<img src="${dir}card_color.webp" alt="${attr(f.name)}" draggable="false">`;
+  // both rows: black silhouettes, their colour accents kept
+  const imgs = `<img src="${dir}card_color.webp" alt="${attr(f.name)}" draggable="false">`;
   html += `<div class="card${outer ? ' outer' : ''}" data-k="${k}" style="--x:${x.toFixed(1)}px;--y:${y.toFixed(1)}px;--r:${r.toFixed(1)}deg;--w:${row.w}px;--h:${row.h}px;--g:${outer ? 'rgba(232,64,143,.85)' : 'rgba(196,227,28,.8)'};--k:${k}">
     <div class="in"><div class="face">${imgs}</div><div class="gloss"></div><div class="badge">1P</div></div></div>`;
 });
@@ -385,7 +380,7 @@ POS.set(RANDOM, [0, 0]);
 const cardEls = [...document.querySelectorAll('.card')];
 const badgeEls = cardEls.map(el => el.querySelector('.badge'));
 // the card images fall back to the plain dark green card if the build hasn't made them
-document.querySelectorAll('.card img').forEach(im => { im.onerror = () => { im.onerror = null; im.src = im.src.replace(/card_(lime|color)/, 'card'); }; });
+document.querySelectorAll('.card img').forEach(im => { im.onerror = () => { im.onerror = null; im.src = im.src.replace('card_color', 'card'); }; });
 
 // lime vine flourishes around the top cards (the poster's floral swirls)
 (function vines() {
