@@ -110,7 +110,7 @@ html,body{height:100%;margin:0;background:#000;overflow:hidden}
 #hero{z-index:30}
 #titleBlock,#nameplate,#hints{z-index:40}
 #heroNum{position:absolute;left:40px;top:860px;font:400 260px/1 var(--title);color:transparent;-webkit-text-stroke:2px color-mix(in srgb,var(--c) 80%,#fff);opacity:.22;letter-spacing:-4px}
-#spot{left:90px;top:1800px;width:480px;height:90px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 70%,#fff) 0%,color-mix(in srgb,var(--c) 40%,transparent) 45%,transparent 100%);opacity:.75;filter:blur(2px)}
+#spot{left:90px;top:1800px;width:480px;height:90px;transition:transform .42s cubic-bezier(.2,.9,.3,1);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 70%,#fff) 0%,color-mix(in srgb,var(--c) 40%,transparent) 45%,transparent 100%);opacity:.75;filter:blur(2px)}
 #fig{left:0;top:0;width:1080px;height:1920px;transform-origin:330px 1850px;filter:drop-shadow(0 0 2px rgba(255,255,255,.95)) drop-shadow(0 0 18px var(--c))}
 #fig .fm{position:absolute;display:block;opacity:0;object-fit:fill;pointer-events:none}
 #randImg{position:absolute;opacity:0;filter:grayscale(1) brightness(.45) contrast(1.4)}
@@ -203,6 +203,7 @@ html,body{height:100%;margin:0;background:#000;overflow:hidden}
 </div>
 
 <script src="media/roster.js"></script>
+<script src="names.js"></script>
 <script src="speaker.js"></script>
 <script>
 /* =====================================================================
@@ -226,6 +227,14 @@ const CONFIG = {
   outer: { r: 724, w: 150, h: 198, tilt: 40 },   // outside the ring lines
   arc: [256, 106],              // the fan runs from this angle to that one (degrees, 180 = left)
   hoverDelay: 60,               // ms the pointer rests on a card before it's picked (sweeping across doesn't flicker)
+  // READY: once picked, each fighter steps aside so its selected move covers as little of the READY band's text as it
+  // can (William, Nov 28). [x, y, scale] in stage px, the scale about the feet; fighters not listed stay put.
+  // Found by measuring every frame of each selected move against the text; William's freeze and Nujum lying down
+  // can't clear it by stepping left alone: he also shrinks a little and drops 30 px (the tip of his flame leaves the
+  // screen), and she lies on the floor under the band, right of her name.
+  ready: { nujum: [277, 210, .78], ian: [-50], tiffany: [-80], rafia: [-140], ceren: [-190], noora: [-60], betty: [-70],
+           william: [-240, 30, .9], max: [-220], ryan: [-50], eshaan: [-160], kurt: [-160], lingwu: [-20], seeha: [-70] },
+  readyMs: 420,                 // how long the step aside takes
   // roster.js has the green poster's glow colours; this page swaps them for the Alter Egos poster's limes and pinks
   recolour: { '#ff2e93': '#e8408f', '#f93193': '#f0509e', '#ff7ac1': '#ec73aa', '#8bf26f': '#c4e31c', '#d7ff3c': '#d8f03a', '#19bf73': '#accb16' },
   fighters: {},
@@ -241,7 +250,8 @@ if (!MEDIA || !MEDIA.fighters || !MEDIA.fighters.length) {
   return;
 }
 const STORE = MEDIA.store;
-const ROSTER = MEDIA.fighters.map(f => Object.assign({}, f, { colour: CONFIG.recolour[String(f.colour).toLowerCase()] || f.colour }, CONFIG.fighters[f.name] || {}));
+const NAMES = window.ALTER_EGO_NAMES || {};   // alter ego names (names.js) replace the real ones where there is one
+const ROSTER = MEDIA.fighters.map(f => Object.assign({}, f, { colour: CONFIG.recolour[String(f.colour).toLowerCase()] || f.colour }, CONFIG.fighters[f.name] || {}, { name: NAMES[f.dir] || f.name, realName: f.name }));
 const N = ROSTER.length, RANDOM = 99;
 const stage = $('#stage'), shaker = $('#shaker'), hero = $('#hero'), fig = $('#fig'), randImg = $('#randImg');
 const attr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -519,15 +529,26 @@ function nav(dx, dy) {
   }
   if (best !== null) select(best);
 }
+function fitSub() {   // a long alter ego name shrinks the PLAYER 1 line to READY's width
+  const el = $('#band .sub'), max = $('#band .txt').offsetWidth;
+  el.style.fontSize = '';
+  const w = el.scrollWidth;
+  if (w > max) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * max / w).toFixed(1) + 'px';
+}
 function lock(k) {
   locked = true;
   stage.classList.add('locked');
   $('#band .sub').textContent = `PLAYER 1 · ${ROSTER[k].name.toUpperCase()}`;
+  fitSub();
   badgeEls[k].textContent = 'OK';
   playSelected(k);
   $('#flash').animate([{ opacity: .9 }, { opacity: 0 }], { duration: 480, easing: 'ease-out' });
   shaker.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-12px,7px)' }, { transform: 'translate(10px,-6px)' }, { transform: 'translate(-7px,4px)' }, { transform: 'translate(4px,-2px)' }, { transform: 'translate(0,0)' }], { duration: 340, easing: 'ease-out' });
-  fig.animate([{ transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'cubic-bezier(.2,.9,.3,1)' });
+  const [mx = 0, my = 0, ms = 1] = CONFIG.ready[ROSTER[k].dir] || [];   // step aside for READY
+  const to = `translate(${mx}px,${my}px) scale(${ms})`;
+  fig.style.transform = to;
+  fig.animate([{ transform: 'scale(1.06)' }, { transform: to }], { duration: Math.max(380, CONFIG.readyMs), easing: 'cubic-bezier(.2,.9,.3,1)' });
+  $('#spot').style.transform = `translateX(${mx}px)`;
   cardEls[k].animate([{ filter: 'brightness(2)' }, { filter: 'brightness(1)' }], { duration: 500 });
 }
 function cancel() {
@@ -535,6 +556,9 @@ function cancel() {
   locked = false;
   stage.classList.remove('locked');
   badgeEls.forEach(b => b.textContent = '1P');
+  const from = fig.style.transform;
+  if (from) { fig.style.transform = ''; fig.animate([{ transform: from }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.9,.3,1)' }); }
+  $('#spot').style.transform = '';
   if (cur !== RANDOM && cur !== null) backToIdle(cur);
 }
 function confirmSel() {
@@ -598,7 +622,7 @@ fit();
 
 const q = new URLSearchParams(location.search).get('start');
 let start = CONFIG.startWith | 0;
-if (q) start = isNaN(+q) ? ROSTER.findIndex(f => f.name.toLowerCase() === q.toLowerCase()) : +q - 1;
+if (q) start = isNaN(+q) ? ROSTER.findIndex(f => [f.name, f.realName, f.dir].some(n => String(n).toLowerCase() === q.toLowerCase())) : +q - 1;
 select(Math.min(Math.max(start, 0), N - 1), 'none');
 document.fonts && document.fonts.ready.then(fitName);
 ROSTER.forEach((_, k) => setTimeout(() => mediaFor(k), 1600 + k * 300));

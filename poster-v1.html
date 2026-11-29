@@ -197,6 +197,7 @@ html,body{height:100%;margin:0;background:#000;overflow:hidden}
 </div>
 
 <script src="media/roster.js"></script>
+<script src="names.js"></script>
 <script>
 /* =====================================================================
    EDIT HERE. The fighters (order, videos, sizes, colours) come from media/roster.js.
@@ -232,7 +233,8 @@ if (!MEDIA || !MEDIA.fighters || !MEDIA.fighters.length) {
   return;
 }
 const STORE = MEDIA.store;
-const ROSTER = MEDIA.fighters.map(f => Object.assign({}, f, CONFIG.fighters[f.name] || {}));
+const NAMES = window.ALTER_EGO_NAMES || {};   // alter ego names (names.js) replace the real ones where there is one
+const ROSTER = MEDIA.fighters.map(f => Object.assign({}, f, CONFIG.fighters[f.name] || {}, { name: NAMES[f.dir] || f.name, realName: f.name }));
 const N = ROSTER.length, RANDOM = 99;
 const stage = $('#stage'), shaker = $('#shaker'), hero = $('#hero'), fig = $('#fig'), randImg = $('#randImg');
 const attr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -465,10 +467,17 @@ function nav(dx, dy) {
   }
   if (best !== null) select(best);
 }
+function fitSub() {   // a long alter ego name shrinks the PLAYER 1 line to READY's width
+  const el = $('#band .sub'), max = $('#band .txt').offsetWidth;
+  el.style.fontSize = '';
+  const w = el.scrollWidth;
+  if (w > max) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * max / w).toFixed(1) + 'px';
+}
 function lock(k) {
   locked = true;
   stage.classList.add('locked');
   $('#band .sub').textContent = `PLAYER 1 · ${ROSTER[k].name.toUpperCase()}`;
+  fitSub();
   badgeEls[k].textContent = 'OK';
   playSelected(k);
   $('#flash').animate([{ opacity: .9 }, { opacity: 0 }], { duration: 480, easing: 'ease-out' });
@@ -544,7 +553,7 @@ fit();
 
 const q = new URLSearchParams(location.search).get('start');
 let start = CONFIG.startWith | 0;
-if (q) start = isNaN(+q) ? ROSTER.findIndex(f => f.name.toLowerCase() === q.toLowerCase()) : +q - 1;
+if (q) start = isNaN(+q) ? ROSTER.findIndex(f => [f.name, f.realName, f.dir].some(n => String(n).toLowerCase() === q.toLowerCase())) : +q - 1;
 select(Math.min(Math.max(start, 0), N - 1), 'none');
 document.fonts && document.fonts.ready.then(fitName);
 ROSTER.forEach((_, k) => setTimeout(() => mediaFor(k), 1600 + k * 300));
