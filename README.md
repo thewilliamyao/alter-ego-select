@@ -1,6 +1,6 @@
 # Alter Ego: character select
 
-A fighting-game character select for the *Alter Ego* trailer by William Yao. Sixteen classmates appear as their alter egos, under their alter ego names: each has an idle loop and a "selected" move.
+A fighting-game character select for the *Alter Ego* trailer by William Yao. Eighteen classmates appear as their alter egos, under their alter ego names: each has an idle loop and a "selected" move.
 
 **Play it** (in the colours of the *Alter Egos* poster):
 - Landscape: https://thewilliamyao.github.io/alter-ego-select/

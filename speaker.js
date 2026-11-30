@@ -6,11 +6,12 @@
 
    AlterEgoSpeaker.build(core, { rnd, pulse }) puts the speaker inside the round RANDOM core, under its
    "?" (rnd: the element holding the "?" and label; pulse: an element whose opacity flares with the beat).
-   It returns { rate(r), phase(ms) }: rate 1 is 120 BPM, the pages use 1.6 while RANDOM is hovered; phase(ms) keeps it on the
-   beat of the real music once sound.js plays it (BEAT's hits are the music's kicks, snares and hats). */
+   It returns { rate(r), phase(ms) }: rate 1 is the music's tempo, the pages use 1.6 while RANDOM is hovered; phase(ms) keeps
+   it on the beat of the real music once sound.js plays it. The beat is the loop's own (audio/audio.js, music.beat: its kicks,
+   snares, accents and hats; 150 BPM since the Nov 30 fighting-game loop); pages without audio.js use BEAT below. */
 (() => {
   const D2R = Math.PI / 180;
-  // two bars at 120 BPM in 16th steps: [step, strength]. Kicks ~1, snares ~.5, hats ~.12
+  // two bars at 120 BPM in 16th steps: [step, strength]. Kicks ~1, snares ~.5, hats ~.12 (the first loop's beat, Nov 29)
   const BEAT = { bpm: 120, steps: 32, hits: [[0, 1], [2, .12], [4, .5], [6, .12], [8, .9], [10, .6], [12, .5], [14, .12], [15, .1],
     [16, 1], [18, .12], [20, .5], [22, .55], [24, .9], [26, .12], [28, .55], [29, .45], [30, .7], [31, .35]] };
   const MOVE = { cone: .05, cap: .09, label: .035, shine: .6, pulse: .9, tau: 110 };   // peak sizes and decay (ms)
@@ -70,11 +71,11 @@
   }
 
   // keyframes for one moving part: every hit jumps to its strength and dies away; sampled 5 times a 16th
-  function keyframes(prop, fmt, amp) {
-    const step = 60000 / BEAT.bpm / 4, dur = step * BEAT.steps, n = BEAT.steps * 5, out = [];
+  function keyframes(prop, fmt, amp, beat) {
+    const step = 60000 / beat.bpm / 4, dur = step * beat.steps, n = beat.steps * 5, out = [];
     for (let i = 0; i <= n; i++) {
       const t = dur * i / n; let e = 0;
-      for (const [s, v] of BEAT.hits) {
+      for (const [s, v] of beat.hits) {
         let d = t - s * step; if (d < 0) d += dur;   // the loop's last hits still ring at its start
         e = Math.max(e, v * Math.exp(-d / (v < .3 ? MOVE.tau * .4 : MOVE.tau)));
       }
@@ -85,19 +86,20 @@
 
   function build(core, opts = {}) {
     const rnd = opts.rnd || null, parts = draw(core, rnd);
+    const A = window.ALTER_EGO_AUDIO, beat = (A && A.music && A.music.beat) || BEAT;   // the music's own beat when the page has it
     const anims = [];
     if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) && core.animate) {
       const scale = v => `scale(${(1 + v).toFixed(4)})`, op = v => v.toFixed(3);
-      const go = (el, prop, fmt, amp) => { if (!el) return; const [kf, dur] = keyframes(prop, fmt, amp); anims.push(el.animate(kf, { duration: dur, iterations: Infinity })); };
+      const go = (el, prop, fmt, amp) => { if (!el) return; const [kf, dur] = keyframes(prop, fmt, amp, beat); anims.push(el.animate(kf, { duration: dur, iterations: Infinity })); };
       go(parts.cone, 'transform', scale, MOVE.cone);
       go(parts.cap, 'transform', scale, MOVE.cap);
       go(parts.shine, 'opacity', op, MOVE.shine);
       go(rnd, 'transform', scale, MOVE.label);
       go(opts.pulse, 'opacity', op, MOVE.pulse);
     }
-    const dur = 60000 / BEAT.bpm / 4 * BEAT.steps;
+    const dur = 60000 / beat.bpm / 4 * beat.steps;
     let speed = 1;
-    return { parts, anims,
+    return { parts, anims, beat,
       rate(r) { speed = r; anims.forEach(a => a.updatePlaybackRate ? a.updatePlaybackRate(r) : (a.playbackRate = r)); },
       // with music playing (sound.js): ms is where the music is in its two-bar beat; the pump is nudged onto it when it's
       // more than 15 ms off. Not while it runs fast over RANDOM; it's put back on the beat once it slows again.

@@ -12,6 +12,7 @@
 (() => {
   const A = window.ALTER_EGO_AUDIO;
   const LEVEL = { music: .5, sfx: .85, voice: 1, duck: .3 };   // duck: the music's share while the announcer talks
+  const BEAT2 = A && A.music ? 8 * 60000 / (A.music.bpm || 120) : 4000;   // two bars in ms: the speaker's beat loop
   const VOICE_AT = .3;     // s after the hit that the announcer starts
   const KEY = 'alterEgoSound';
   let on = true; try { on = localStorage.getItem(KEY) !== 'off'; } catch (e) {}
@@ -72,7 +73,7 @@
     const m = A.music, x = buf.music;
     if (!x) { load('music', m.src).then(r => r && startMusic()); return; }
     const s = ctx.createBufferSource(), fade = ctx.createGain(), t = ctx.currentTime + .05;
-    s.buffer = x.b; s.loop = true; s.loopStart = m.loopStart; s.loopEnd = m.loopEnd;   // a seamless 16-bar loop
+    s.buffer = x.b; s.loop = true; s.loopStart = m.loopStart; s.loopEnd = m.loopEnd;   // a seamless loop (24 bars since Nov 30)
     fade.gain.setValueAtTime(0, t); fade.gain.linearRampToValueAtTime(1, t + .8);
     s.connect(fade).connect(musicBus); s.start(t, m.loopStart);
     music = s; musicT0 = t;
@@ -206,6 +207,6 @@
   }
   const api = { init, move, bump, back, pick, toggle, get on() { return on; },
     state: () => ({ on, ran, ctx: ctx && ctx.state, music: !!music, loaded: Object.keys(buf), log: log.slice(),
-      beatMs: music && ctx ? (((heard() - musicT0 + (A.music.beatAt || 0)) * 1000) % 4000 + 4000) % 4000 : null }) };
+      beatMs: music && ctx ? (((heard() - musicT0 + (A.music.beatAt || 0)) * 1000) % BEAT2 + BEAT2) % BEAT2 : null, beatPeriod: BEAT2 }) };
   window.AlterEgoSound = api;
 })();

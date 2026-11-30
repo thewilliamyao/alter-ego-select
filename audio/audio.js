@@ -1,12 +1,90 @@
 /* made by tools/build_audio.cjs; sound.js plays it */
 window.ALTER_EGO_AUDIO = {
  "music": {
-  "src": "audio/music.mp3?v=e057e9c5",
+  "src": "audio/music.mp3?v=65c773e2",
   "loopStart": 0.25,
-  "loopEnd": 32.25,
-  "bpm": 120,
-  "bars": 16,
-  "beatAt": 0
+  "loopEnd": 38.650000000000006,
+  "bpm": 150,
+  "bars": 24,
+  "beatAt": 0,
+  "beat": {
+   "bpm": 150,
+   "steps": 32,
+   "hits": [
+    [
+     0,
+     1
+    ],
+    [
+     2,
+     0.12
+    ],
+    [
+     3,
+     0.45
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     6,
+     0.45
+    ],
+    [
+     8,
+     1
+    ],
+    [
+     10,
+     0.12
+    ],
+    [
+     12,
+     1
+    ],
+    [
+     14,
+     0.12
+    ],
+    [
+     16,
+     1
+    ],
+    [
+     18,
+     0.12
+    ],
+    [
+     19,
+     0.45
+    ],
+    [
+     20,
+     1
+    ],
+    [
+     22,
+     0.45
+    ],
+    [
+     24,
+     1
+    ],
+    [
+     26,
+     0.12
+    ],
+    [
+     28,
+     1
+    ],
+    [
+     30,
+     0.65
+    ]
+   ]
+  }
  },
  "sfx": {
   "move": "audio/move.mp3?v=a0844db5",
