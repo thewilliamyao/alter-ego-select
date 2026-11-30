@@ -21,11 +21,13 @@ Earlier looks:
 |---|---|
 | Move the cursor | Arrow keys, or hover over a card |
 | Select a fighter | Enter, or click (plays their move) |
-| Back | Esc, or right-click |
+| Back | Esc, right-click, or click or tap the picked fighter again |
+| Switch fighters | Click or tap another fighter |
 | Random fighter | The ring's centre |
 | Hide the hints | H |
 | Replay the intro | R |
 | Fullscreen | F |
+| Sound on or off | M, or the speaker button in the bottom right corner |
 
 Add `?start=gwen` or `?start=7` to the address to open on a fighter.
 
@@ -33,3 +35,4 @@ Add `?start=gwen` or `?start=7` to the address to open on a fighter.
 
 - One HTML page; there's no build step.
 - The fighters are transparent videos: VP9 with alpha for Chrome and Firefox, HEVC with alpha for Safari.
+- The music and sounds are synthesized in Web Audio. The announcer's voice is Kokoro, an open text-to-speech model. Browsers start sound with your first click, tap or key press.

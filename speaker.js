@@ -6,7 +6,8 @@
 
    AlterEgoSpeaker.build(core, { rnd, pulse }) puts the speaker inside the round RANDOM core, under its
    "?" (rnd: the element holding the "?" and label; pulse: an element whose opacity flares with the beat).
-   It returns { rate(r) }: 1 is 120 BPM, the pages use 1.6 while RANDOM is hovered. */
+   It returns { rate(r), phase(ms) }: rate 1 is 120 BPM, the pages use 1.6 while RANDOM is hovered; phase(ms) keeps it on the
+   beat of the real music once sound.js plays it (BEAT's hits are the music's kicks, snares and hats). */
 (() => {
   const D2R = Math.PI / 180;
   // two bars at 120 BPM in 16th steps: [step, strength]. Kicks ~1, snares ~.5, hats ~.12
@@ -94,7 +95,21 @@
       go(rnd, 'transform', scale, MOVE.label);
       go(opts.pulse, 'opacity', op, MOVE.pulse);
     }
-    return { parts, anims, rate(r) { anims.forEach(a => a.updatePlaybackRate ? a.updatePlaybackRate(r) : (a.playbackRate = r)); } };
+    const dur = 60000 / BEAT.bpm / 4 * BEAT.steps;
+    let speed = 1;
+    return { parts, anims,
+      rate(r) { speed = r; anims.forEach(a => a.updatePlaybackRate ? a.updatePlaybackRate(r) : (a.playbackRate = r)); },
+      // with music playing (sound.js): ms is where the music is in its two-bar beat; the pump is nudged onto it when it's
+      // more than 15 ms off. Not while it runs fast over RANDOM; it's put back on the beat once it slows again.
+      phase(ms) {
+        if (speed !== 1) return;
+        for (const a of anims) {
+          if (a.currentTime == null) continue;
+          let d = ((ms - a.currentTime) % dur + dur) % dur;
+          if (d > dur / 2) d -= dur;
+          if (Math.abs(d) > 15) a.currentTime += d;
+        }
+      } };
   }
 
   window.AlterEgoSpeaker = { build, BEAT, MOVE };

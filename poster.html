@@ -205,6 +205,8 @@ html,body{height:100%;margin:0;background:#000;overflow:hidden}
 <script src="media/roster.js"></script>
 <script src="names.js"></script>
 <script src="speaker.js"></script>
+<script src="audio/audio.js"></script>
+<script src="sound.js"></script>
 <script>
 /* =====================================================================
    EDIT HERE. The fighters (order, videos, sizes, colours) come from media/roster.js.
@@ -268,6 +270,8 @@ $('#band .txt').innerHTML = [...CONFIG.readyText].map((ch, i) => `<span style="-
 $('#txtRingPath').textContent = `${CONFIG.randomName} SELECT ✦ `.repeat(4);
 $('#txtRingPath').setAttribute('textLength', String(Math.round(2 * Math.PI * 238 - 6)));
 if (!CONFIG.showHints) stage.classList.add('nohints');
+// touch screens: the keys mean nothing there
+if (matchMedia('(hover: none)').matches) $('#hints').innerHTML = '<span><kbd>TAP</kbd>SELECT</span><span><kbd>TAP AGAIN</kbd>BACK</span>';
 
 /* ---------------- background: the Alter Egos poster's collage, laid round this layout (drawn once) ---------------- */
 // seeded random, so the collage is the same every time
@@ -370,6 +374,9 @@ const RC = CONFIG.ring, POS = new Map();
 $('#hub').style.setProperty('--hx', RC.x + 'px'); $('#hub').style.setProperty('--hy', RC.y + 'px');
 // the speaker under RANDOM (speaker.js): it pumps to a beat, faster while RANDOM is hovered
 const speaker = window.AlterEgoSpeaker ? AlterEgoSpeaker.build($('.r-core'), { rnd: $('.r-core .rnd'), pulse: $('.r-pulse') }) : { rate() {} };
+
+// sound (sound.js): music, the move/pick/back sounds and the announcer; the speaker above pumps on the music's beat
+const sound = window.AlterEgoSound ? AlterEgoSound.init({ speaker }) : { move() {}, bump() {}, back() {}, pick() {} };
 $('#glowRing').style.left = (RC.x - 760) + 'px'; $('#glowRing').style.top = (RC.y - 760) + 'px';
 const [a0, a1] = CONFIG.arc;
 let html = '';
@@ -494,6 +501,7 @@ function setPlate(no, epithet, name, anim) {
 function select(s, mode = 'normal') {
   if (s === cur) return;
   cur = s;
+  if (mode !== 'none') sound.move(mode === 'fast');
   cardEls.forEach((el, k) => el.classList.toggle('on', k === s));
   const isRand = s === RANDOM;
   stage.classList.toggle('rand', isRand);
@@ -537,6 +545,7 @@ function fitSub() {   // a long alter ego name shrinks the PLAYER 1 line to READ
 }
 function lock(k) {
   locked = true;
+  sound.pick(ROSTER[k].dir);   // the hit, then the announcer calls the name
   stage.classList.add('locked');
   $('#band .sub').textContent = `PLAYER 1 · ${ROSTER[k].name.toUpperCase()}`;
   fitSub();
@@ -554,6 +563,7 @@ function lock(k) {
 function cancel() {
   if (!locked) return;
   locked = false;
+  sound.back();
   stage.classList.remove('locked');
   badgeEls.forEach(b => b.textContent = '1P');
   const from = fig.style.transform;
@@ -583,11 +593,16 @@ let hoverT = null;
 cardEls.forEach((el, k) => {
   el.addEventListener('pointerenter', () => { clearTimeout(hoverT); hoverT = setTimeout(() => { if (!locked && !busy) select(k); }, CONFIG.hoverDelay); });
   el.addEventListener('pointerleave', () => clearTimeout(hoverT));
-  el.addEventListener('click', () => { clearTimeout(hoverT); if (locked || busy) return; select(k); confirmSel(); });
+  // a click or tap picks; on the picked fighter it undoes the pick (phones have no Esc or right-click), on another it switches
+  el.addEventListener('click', () => {
+    clearTimeout(hoverT); if (busy) return;
+    if (locked) { const again = k === cur; cancel(); if (again) return; }
+    select(k); confirmSel();
+  });
 });
 const hubHit = $('.hubhit');
 hubHit.addEventListener('pointerenter', () => { clearTimeout(hoverT); if (!locked && !busy) select(RANDOM); });
-hubHit.addEventListener('click', () => { if (locked || busy) return; select(RANDOM); confirmSel(); });
+hubHit.addEventListener('click', () => { if (busy) return; if (locked) cancel(); select(RANDOM); confirmSel(); });   // picked: roll again
 stage.addEventListener('contextmenu', e => { e.preventDefault(); cancel(); });
 const DIRS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
 addEventListener('keydown', e => {
