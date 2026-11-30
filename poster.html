@@ -228,7 +228,7 @@ const CONFIG = {
   ring: { x: 905, y: 800 },     // the ring's centre (its outer rings run off the right edge, like the poster; x ≤ 919 keeps the speaker whole)
   // the two rows of cards; each runs from arc[0] to arc[1] (degrees round the ring, 180 = left, 270 = up). Nov 29: the outer
   // row starts lower, below the bigger title, and ends above the raised name banner; the inner row is as it was
-  inner: { r: 462, w: 176, h: 232, tilt: 30, arc: [256, 116] },   // black silhouettes, just outside the pale band
+  inner: { r: 462, w: 176, h: 232, tilt: 30, arc: [256, 100] },   // black silhouettes, just outside the pale band (Nov 30: 9 cards with Galt, so it runs on to 100 to keep 8's spacing; was 256-116)
   outer: { r: 724, w: 150, h: 198, tilt: 40, arc: [200, 116] },   // outside the ring lines
   arc: [256, 106],              // both rows together, for a row without its own arc (until Nov 29: inner 256-116, outer 246-106)
   hoverDelay: 60,               // ms the pointer rests on a card before it's picked (sweeping across doesn't flicker)
@@ -238,7 +238,8 @@ const CONFIG = {
   // can't clear it by stepping left alone: he also shrinks a little and drops 30 px (the tip of his flame leaves the
   // screen), and she rises to lie on top of the band (William: "move nujum up instead of the bottom right corner").
   ready: { nujum: [-30, -180], ian: [-50], tiffany: [-80], rafia: [-140], ceren: [-190], noora: [-60], betty: [-70],
-           william: [-240, 30, .9], max: [-220], ryan: [-50], eshaan: [-160], kurt: [-160], lingwu: [-20], seeha: [-60] },
+           william: [-240, 30, .9], max: [-220], ryan: [-50], eshaan: [-160], kurt: [-160], lingwu: [-20], seeha: [-60],
+           galt: [-290] },
   readyMs: 420,                 // how long the step aside takes
   // roster.js has the green poster's glow colours; this page swaps them for the Alter Egos poster's limes and pinks
   recolour: { '#ff2e93': '#e8408f', '#f93193': '#f0509e', '#ff7ac1': '#ec73aa', '#8bf26f': '#c4e31c', '#d7ff3c': '#d8f03a', '#19bf73': '#accb16' },
