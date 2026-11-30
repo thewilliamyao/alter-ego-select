@@ -30,7 +30,7 @@ html,body{height:100%;margin:0;background:#000;overflow:hidden}
 
 /* ---------- background ---------- */
 #bgCanvas{left:0;top:0;width:1080px;height:1920px}
-#glowHero{left:-300px;top:900px;width:1300px;height:1100px;background:radial-gradient(ellipse 36% 42% at 48% 50%,color-mix(in srgb,var(--c) 40%,transparent) 0%,color-mix(in srgb,var(--c) 12%,transparent) 52%,transparent 74%);pointer-events:none}
+#glowHero{left:-300px;top:calc(900px - var(--up,0px));width:1300px;height:1100px;background:radial-gradient(ellipse 36% 42% at 48% 50%,color-mix(in srgb,var(--c) 40%,transparent) 0%,color-mix(in srgb,var(--c) 12%,transparent) 52%,transparent 74%);pointer-events:none}
 #glowRing{left:300px;top:0;width:1520px;height:1520px;background:radial-gradient(circle at 50% 50%,rgba(232,64,143,.25) 0%,rgba(196,227,28,.10) 36%,transparent 58%);pointer-events:none}
 .spark{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;pointer-events:none;will-change:transform,opacity;animation:twinkle var(--t,3s) ease-in-out infinite;animation-delay:var(--d,0s);filter:drop-shadow(0 0 6px var(--sc,#c4e31c))}
 .spark path{fill:var(--sc,#c4e31c)}
@@ -87,7 +87,7 @@ html,body{height:100%;margin:0;background:#000;overflow:hidden}
 #stage.locked .card:not(.on){opacity:.35;filter:grayscale(1) brightness(.7)}
 
 /* ---------- READY band ---------- */
-#band{left:0;top:1360px;width:1080px;height:200px;pointer-events:none;visibility:hidden;z-index:20}
+#band{left:0;top:calc(1360px - var(--up,0px));width:1080px;height:200px;pointer-events:none;visibility:hidden;z-index:20}
 #band .bg{position:absolute;inset:0;transform:scaleY(0);transition:transform .2s cubic-bezier(.2,.9,.3,1);
   background:linear-gradient(180deg,rgba(255,255,255,.45) 0%,rgba(255,255,255,.08) 48%,transparent 49%),linear-gradient(90deg,rgba(150,24,84,.88) 0,#e8408f 55%,rgba(150,24,84,.94) 100%);
   border-top:3px solid var(--lime2);border-bottom:3px solid var(--lime2);box-shadow:0 0 50px rgba(232,64,143,.55),0 0 24px rgba(196,227,28,.35)}
@@ -109,25 +109,25 @@ html,body{height:100%;margin:0;background:#000;overflow:hidden}
 #hero,#heroBack{left:0;top:0;width:1080px;height:1920px;pointer-events:none}
 #hero{z-index:30}
 #titleBlock,#nameplate,#hints{z-index:40}
-#heroNum{position:absolute;left:40px;top:860px;font:400 260px/1 var(--title);color:transparent;-webkit-text-stroke:2px color-mix(in srgb,var(--c) 80%,#fff);opacity:.22;letter-spacing:-4px}
-#spot{left:90px;top:1800px;width:480px;height:90px;transition:transform .42s cubic-bezier(.2,.9,.3,1);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 70%,#fff) 0%,color-mix(in srgb,var(--c) 40%,transparent) 45%,transparent 100%);opacity:.75;filter:blur(2px)}
-#fig{left:0;top:0;width:1080px;height:1920px;transform-origin:330px 1850px;filter:drop-shadow(0 0 2px rgba(255,255,255,.95)) drop-shadow(0 0 18px var(--c))}
+#heroNum{position:absolute;left:40px;top:calc(860px - var(--up,0px));font:400 260px/1 var(--title);color:transparent;-webkit-text-stroke:2px color-mix(in srgb,var(--c) 80%,#fff);opacity:.22;letter-spacing:-4px}
+#spot{left:90px;top:calc(1800px - var(--up,0px));width:480px;height:90px;transition:transform .42s cubic-bezier(.2,.9,.3,1);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 70%,#fff) 0%,color-mix(in srgb,var(--c) 40%,transparent) 45%,transparent 100%);opacity:.75;filter:blur(2px)}
+#fig{left:0;top:0;width:1080px;height:1920px;transform-origin:330px calc(1850px - var(--up,0px));filter:drop-shadow(0 0 2px rgba(255,255,255,.95)) drop-shadow(0 0 18px var(--c))}
 #fig .fm{position:absolute;display:block;opacity:0;object-fit:fill;pointer-events:none}
 #randImg{position:absolute;opacity:0;filter:grayscale(1) brightness(.45) contrast(1.4)}
-#hero .q{position:absolute;left:20px;top:1000px;width:640px;text-align:center;font:400 560px/1 var(--title);color:transparent;-webkit-text-stroke:3px rgba(236,115,170,.35);display:none}
+#hero .q{position:absolute;left:20px;top:calc(1000px - var(--up,0px));width:640px;text-align:center;font:400 560px/1 var(--title);color:transparent;-webkit-text-stroke:3px rgba(236,115,170,.35);display:none}
 #hero.rand .q{display:block;animation:flick2 .16s steps(2,end) infinite}
 #hero.rand #randImg{opacity:1}
 @keyframes flick2{50%{opacity:.4;transform:translateX(6px)}}
 
 /* ---------- title + HUD ---------- */
 #titleBlock{left:54px;top:54px;pointer-events:none}
-#titleBlock h1{margin:0;font:400 120px/.9 var(--title);letter-spacing:4px;background:linear-gradient(180deg,#ffffff 0%,#ffffff 42%,#f3f9c8 50%,#c4e31c 62%,#accb16 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+#titleBlock h1{margin:0;font:400 168px/.9 var(--title);letter-spacing:4px;background:linear-gradient(180deg,#ffffff 0%,#ffffff 42%,#f3f9c8 50%,#c4e31c 62%,#accb16 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 0 1px #000) drop-shadow(4px 5px 0 #000) drop-shadow(0 0 22px rgba(232,64,143,.65))}
 #titleBlock .pills{display:flex;gap:14px;margin-top:22px}
 .pill{display:inline-block;border-radius:999px;padding:11px 20px 9px;font:900 italic 25px/1 var(--hud);letter-spacing:4px;box-shadow:0 0 0 2px #fff,0 0 16px rgba(232,64,143,.6)}
 .pill.lime{color:var(--ink);background:linear-gradient(180deg,#ffffff 0%,#f8fbe0 48%,#dcef7a 52%,#c4e31c 100%)}
 .pill.pink{color:#fff;background:linear-gradient(180deg,#f190c0 0%,#e8408f 48%,#c42a74 52%,#ee5aa0 100%)}
-#nameplate{left:54px;bottom:64px;display:flex;flex-direction:column;gap:6px;pointer-events:none;isolation:isolate}
+#nameplate{left:54px;bottom:calc(64px + var(--up,0px));display:flex;flex-direction:column;gap:6px;pointer-events:none;isolation:isolate}
 #nameplate::before{content:"";position:absolute;z-index:-1;left:-54px;right:-240px;top:-34px;bottom:-40px;background:linear-gradient(90deg,rgba(8,8,7,.88),rgba(8,8,7,.52) 60%,transparent)}
 #np-epi{display:flex;gap:16px;align-items:baseline;font:800 28px/1 var(--hud);letter-spacing:8px;text-transform:uppercase;color:color-mix(in srgb,var(--c) 85%,#fff);text-shadow:0 0 12px color-mix(in srgb,var(--c) 75%,transparent),0 2px 0 #000}
 #np-epi i{font-style:normal;color:#fff;opacity:.8}
@@ -221,7 +221,8 @@ const CONFIG = {
   epithet:     'Alter Ego',
   startWith:   0,
   showHints:   false,           // H shows them (off: this version is for recording vertical video)
-  floorX: 330, floorY: 1852,    // the fighter's feet, stage px
+  floorX: 330, floorY: 1852,    // the fighter's feet, stage px (before raise)
+  raise: 120,                   // the fighter, the READY band and the name banner sit this much higher (William, Nov 29: "a bit higher")
   figScale: 1.18,               // the fighter is drawn this much bigger than in the landscape version
   lyingX: 500, lyingLift: 330,  // a lying fighter (Nujum): centre x and how far above the floor
   ring: { x: 905, y: 800 },     // the ring's centre (its outer rings run off the right edge, like the poster; x ≤ 919 keeps the speaker whole)
@@ -256,6 +257,8 @@ const NAMES = window.ALTER_EGO_NAMES || {};   // alter ego names (names.js) repl
 const ROSTER = MEDIA.fighters.map(f => Object.assign({}, f, { colour: CONFIG.recolour[String(f.colour).toLowerCase()] || f.colour }, CONFIG.fighters[f.name] || {}, { name: NAMES[f.dir] || f.name, realName: f.name }));
 const N = ROSTER.length, RANDOM = 99;
 const stage = $('#stage'), shaker = $('#shaker'), hero = $('#hero'), fig = $('#fig'), randImg = $('#randImg');
+const FLOOR_Y = CONFIG.floorY - (CONFIG.raise || 0);   // CSS moves the glows, the READY band and the name banner by --up
+stage.style.setProperty('--up', (CONFIG.raise || 0) + 'px');
 const attr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const UA = navigator.userAgent;
 const SAFARI = /Safari\//.test(UA) && !/Chrome\/|Chromium\/|CriOS|FxiOS|Edg\//.test(UA);
@@ -419,10 +422,10 @@ function place(el, m) {
   el.style.height = (m.h * S).toFixed(1) + 'px';
   if (m.lying) {
     el.style.left = (CONFIG.lyingX - m.w * S / 2).toFixed(1) + 'px';
-    el.style.top = (CONFIG.floorY - CONFIG.lyingLift - m.ay * S).toFixed(1) + 'px';
+    el.style.top = (FLOOR_Y - CONFIG.lyingLift - m.ay * S).toFixed(1) + 'px';
   } else {
     el.style.left = (CONFIG.floorX - m.ax * S).toFixed(1) + 'px';
-    el.style.top = (CONFIG.floorY - m.ay * S).toFixed(1) + 'px';
+    el.style.top = (FLOOR_Y - m.ay * S).toFixed(1) + 'px';
   }
 }
 function video(src, loop) {
