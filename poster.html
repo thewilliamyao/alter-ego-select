@@ -226,9 +226,11 @@ const CONFIG = {
   figScale: 1.18,               // the fighter is drawn this much bigger than in the landscape version
   lyingX: 500, lyingLift: 330,  // a lying fighter (Nujum): centre x and how far above the floor
   ring: { x: 905, y: 800 },     // the ring's centre (its outer rings run off the right edge, like the poster; x ≤ 919 keeps the speaker whole)
-  inner: { r: 462, w: 176, h: 232, tilt: 30 },   // black silhouettes, just outside the pale band
-  outer: { r: 724, w: 150, h: 198, tilt: 40 },   // outside the ring lines
-  arc: [256, 106],              // the fan runs from this angle to that one (degrees, 180 = left)
+  // the two rows of cards; each runs from arc[0] to arc[1] (degrees round the ring, 180 = left, 270 = up). Nov 29: the outer
+  // row starts lower, below the bigger title, and ends above the raised name banner; the inner row is as it was
+  inner: { r: 462, w: 176, h: 232, tilt: 30, arc: [256, 116] },   // black silhouettes, just outside the pale band
+  outer: { r: 724, w: 150, h: 198, tilt: 40, arc: [200, 116] },   // outside the ring lines
+  arc: [256, 106],              // both rows together, for a row without its own arc (until Nov 29: inner 256-116, outer 246-106)
   hoverDelay: 60,               // ms the pointer rests on a card before it's picked (sweeping across doesn't flicker)
   // READY: once picked, each fighter steps aside so its selected move covers as little of the READY band's text as it
   // can (William, Nov 28). [x, y, scale] in stage px, the scale about the feet; fighters not listed stay put.
@@ -384,8 +386,8 @@ $('#glowRing').style.left = (RC.x - 760) + 'px'; $('#glowRing').style.top = (RC.
 const [a0, a1] = CONFIG.arc;
 let html = '';
 ROSTER.forEach((f, k) => {
-  const row = k % 2 ? CONFIG.outer : CONFIG.inner;
-  const deg = a0 + (a1 - a0) * k / (N - 1), a = deg * D2R;
+  const row = k % 2 ? CONFIG.outer : CONFIG.inner, n = k % 2 ? N >> 1 : N - (N >> 1), j = k >> 1;   // j: place in its row
+  const deg = row.arc ? row.arc[0] + (row.arc[1] - row.arc[0]) * j / Math.max(1, n - 1) : a0 + (a1 - a0) * k / (N - 1), a = deg * D2R;
   const x = RC.x + row.r * Math.cos(a), y = RC.y + row.r * Math.sin(a);
   const r = -row.tilt * Math.sin(2 * a) + ((k * 37) % 11 - 5) * .9;
   POS.set(k, [x - RC.x, y - RC.y]);
