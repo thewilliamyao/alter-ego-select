@@ -241,7 +241,9 @@ const CONFIG = {
   // on the left first (tools/ready_moves.py says when). Made for Galt on Nov 30 ("make sure galt never leaves the screen
   // when he is selected": stepping 290 px at once pushed his kick 207 px off); since his move plays on the spot
   // (IN_PLACE in build_media.py, "keep that movement all in the same place") -60 at once is enough and keeps him on screen.
-  ready: { nujum: [-30, -180], ian: [-50], tiffany: [-80], rafia: [-140], ceren: [-190], noora: [-60], betty: [-70],
+  // Nnenna steps right (+60, Nov 30): her spin and crouch dipped 43 px past the left edge, and she now melts into a puddle
+  // there (PUDDLE in build_media.py) that spreads to the right; the puddle lies below READY.
+  ready: { nujum: [-30, -180], ian: [-50], tiffany: [-80], rafia: [-140], nnenna: [60], ceren: [-190], noora: [-60], betty: [-70],
            william: [-240, 30, .9], max: [-220], ryan: [-50], eshaan: [-160], kurt: [-160], lingwu: [-20], seeha: [-60],
            galt: [-60], hew: [-70] },
   readyMs: 420,                 // how long the step aside takes
