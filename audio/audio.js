@@ -30,7 +30,8 @@ window.ALTER_EGO_AUDIO = {
   "seeha": "audio/names/seeha.mp3?v=ac409458",
   "tiffany": "audio/names/tiffany.mp3?v=98a8898e",
   "william": "audio/names/william.mp3?v=aef03fab",
-  "galt": "audio/names/galt.mp3?v=65dedff9"
+  "galt": "audio/names/galt.mp3?v=65dedff9",
+  "hew": "audio/names/hew.mp3?v=f02ee7d1"
  },
  "said": {
   "betty": "Doctor Betty and Coriander! [dˈɑktɚ bˈɛɾi ænd kˌɔɹɪˈændɚ!]",
@@ -49,6 +50,7 @@ window.ALTER_EGO_AUDIO = {
   "seeha": "Seo! [sˈʌ!]",
   "tiffany": "Tiffany! [tˈɪfəni!]",
   "william": "Golden Boy! [ɡˈOldən bˈY!]",
-  "galt": "Galt! [ɡˈɔlt!]"
+  "galt": "Galt! [ɡˈɔlt!]",
+  "hew": "Chairman Hew! [ʧˈɛɹmən hjˈu!]"
  }
 };
