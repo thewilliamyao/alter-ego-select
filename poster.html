@@ -237,9 +237,13 @@ const CONFIG = {
   // Found by measuring every frame of each selected move against the text; William's freeze and Nujum lying down
   // can't clear it by stepping left alone: he also shrinks a little and drops 30 px (the tip of his flame leaves the
   // screen), and she rises to lie on top of the band (William: "move nujum up instead of the bottom right corner").
+  // A 4th value waits until the move has played that many seconds before stepping aside, for a move that needs the room
+  // on the left first. Galt (Nov 30, "make sure galt never leaves the screen when he is selected"): his kick reaches
+  // within 83 px of the left edge (frames 20-30), so stepping 290 px at once pushed him 207 px off; from 1.67 s on he
+  // has room for it (tools/ready_moves.py finds this).
   ready: { nujum: [-30, -180], ian: [-50], tiffany: [-80], rafia: [-140], ceren: [-190], noora: [-60], betty: [-70],
            william: [-240, 30, .9], max: [-220], ryan: [-50], eshaan: [-160], kurt: [-160], lingwu: [-20], seeha: [-60],
-           galt: [-290], hew: [-70] },
+           galt: [-290, 0, 1, 1.7], hew: [-70] },
   readyMs: 420,                 // how long the step aside takes
   // roster.js has the green poster's glow colours; this page swaps them for the Alter Egos poster's limes and pinks
   recolour: { '#ff2e93': '#e8408f', '#f93193': '#f0509e', '#ff7ac1': '#ec73aa', '#8bf26f': '#c4e31c', '#d7ff3c': '#d8f03a', '#19bf73': '#accb16' },
@@ -549,6 +553,7 @@ function fitSub() {   // a long alter ego name shrinks the PLAYER 1 line to READ
   const w = el.scrollWidth;
   if (w > max) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * max / w).toFixed(1) + 'px';
 }
+let stepWait = 0;   // the frame request of a step aside that waits for its move (CONFIG.ready's 4th value)
 function lock(k) {
   locked = true;
   sound.pick(ROSTER[k].dir);   // the hit, then the announcer calls the name
@@ -559,16 +564,30 @@ function lock(k) {
   playSelected(k);
   $('#flash').animate([{ opacity: .9 }, { opacity: 0 }], { duration: 480, easing: 'ease-out' });
   shaker.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-12px,7px)' }, { transform: 'translate(10px,-6px)' }, { transform: 'translate(-7px,4px)' }, { transform: 'translate(4px,-2px)' }, { transform: 'translate(0,0)' }], { duration: 340, easing: 'ease-out' });
-  const [mx = 0, my = 0, ms = 1] = CONFIG.ready[ROSTER[k].dir] || [];   // step aside for READY
-  const to = `translate(${mx}px,${my}px) scale(${ms})`;
-  fig.style.transform = to;
-  fig.animate([{ transform: 'scale(1.06)' }, { transform: to }], { duration: Math.max(380, CONFIG.readyMs), easing: 'cubic-bezier(.2,.9,.3,1)' });
-  $('#spot').style.transform = `translateX(${mx}px)`;
+  const [mx = 0, my = 0, ms = 1, after = 0] = CONFIG.ready[ROSTER[k].dir] || [];   // step aside for READY
+  const to = `translate(${mx}px,${my}px) scale(${ms})`, ease = { duration: Math.max(380, CONFIG.readyMs), easing: 'cubic-bezier(.2,.9,.3,1)' };
+  const step = from => {
+    fig.style.transform = to;
+    fig.animate([{ transform: from }, { transform: to }], ease);
+    $('#spot').style.transform = `translateX(${mx}px)`;
+  };
+  cancelAnimationFrame(stepWait);
+  if (!after) step('scale(1.06)');
+  else {   // wait for the move's own clock, so a clip that starts late (still loading on a phone) doesn't step early
+    fig.animate([{ transform: 'scale(1.06)' }, { transform: 'none' }], ease);
+    const sel = mediaFor(k).sel;
+    const wait = () => {
+      if (!locked || shown !== k) return;
+      if (sel.currentTime >= after || sel.ended) step('none'); else stepWait = requestAnimationFrame(wait);
+    };
+    stepWait = requestAnimationFrame(wait);
+  }
   cardEls[k].animate([{ filter: 'brightness(2)' }, { filter: 'brightness(1)' }], { duration: 500 });
 }
 function cancel() {
   if (!locked) return;
   locked = false;
+  cancelAnimationFrame(stepWait);
   sound.back();
   stage.classList.remove('locked');
   badgeEls.forEach(b => b.textContent = '1P');
