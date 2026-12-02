@@ -12,7 +12,9 @@
    AlterEgoTitle.draw(h1, { lines: ['ALTER', 'EGO'], font: "700 168px neuropol-x, Audiowide, sans-serif", lineHeight: .9,
                             letterSpacing: 4, scale: 2 })
    puts a canvas in h1 at the place and size the text would take (the h1 keeps that size; the effects spill out around it,
-   as in Photoshop) and keeps the words as h1's label. scale: canvas pixels per CSS pixel. */
+   as in Photoshop) and keeps the words as h1's label. scale: canvas pixels per CSS pixel. fx: other effects in place of
+   Rafia's (each one whole, e.g. { stroke: { size, color } }), for her black-edged "2026". It returns where each line's ink
+   is ({ left, right, baseline } in px of the host's box) and the stroke's width, so other text can line up with it. */
 (() => {
   // Rafia's layer effects (Photoshop), in px of her poster, where capitals are `cap` px tall
   const RAFIA = {
@@ -91,10 +93,11 @@
     const g = cv.getContext('2d', { willReadFrequently: true });
     g.scale(k, k); g.font = font; g.fillStyle = '#fff'; g.textBaseline = 'alphabetic';
     if (LS) g.letterSpacing = spacing + 'px';
-    lines.forEach((s, i) => {
-      const y = pad + i * lh * size + (lh * size - (ascent + descent)) / 2 + ascent;
+    const placed = lines.map((s, i) => {
+      const y = pad + i * lh * size + (lh * size - (ascent + descent)) / 2 + ascent, m = g.measureText(s);
       if (LS) g.fillText(s, pad, y);
       else { let x = pad; for (const ch of s) { g.fillText(ch, x, y); x += g.measureText(ch).width + spacing; } }
+      return { text: s, left: -m.actualBoundingBoxLeft, right: m.actualBoundingBoxRight, baseline: y - pad };
     });
     const src = g.getImageData(0, 0, W, H).data, A = new Float32Array(N);
     for (let i = 0; i < N; i++) A[i] = src[i * 4 + 3] / 255;
@@ -138,9 +141,10 @@
     cv.setAttribute('aria-hidden', 'true');
     Object.assign(cv.style, { position: 'absolute', left: -pad + 'px', top: -pad + 'px', width: W / k + 'px', height: H / k + 'px', pointerEvents: 'none', maxWidth: 'none' });
     host.setAttribute('aria-label', lines.join(' '));
-    Object.assign(host.style, { position: 'relative', width: boxW + 'px', height: boxH + 'px' });
+    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';   // the canvas is placed against it
+    Object.assign(host.style, { width: boxW + 'px', height: boxH + 'px' });
     host.replaceChildren(cv);
-    return { canvas: cv, cap, pad, scale: k, box: [boxW, boxH] };
+    return { canvas: cv, cap, pad, scale: k, box: [boxW, boxH], lines: placed, stroke: st.size * u };
   }
 
   window.AlterEgoTitle = { draw, RAFIA };
