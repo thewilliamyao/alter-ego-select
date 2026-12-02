@@ -1,6 +1,6 @@
-# Alter Ego: character select
+# Alter Egos: character select
 
-A fighting-game character select for the *Alter Ego* trailer by William Yao. Eighteen classmates appear as their alter egos, under their alter ego names: each has an idle loop and a "selected" move.
+A fighting-game character select for the *Alter Egos* trailer by William Yao. Eighteen classmates appear as their alter egos, under their alter ego names: each has an idle loop and a "selected" move.
 
 **Play it** (in the colours of the *Alter Egos* poster):
 - Landscape: https://thewilliamyao.github.io/alter-ego-select/
@@ -11,9 +11,9 @@ Earlier looks:
 - [Vertical, green](https://thewilliamyao.github.io/alter-ego-select/poster-v1.html)
 - [Vertical, laid out like the *Alter Egos* poster](https://thewilliamyao.github.io/alter-ego-select/poster-v2.html)
 
-![Alter Ego character select](preview.jpg)
+![Alter Egos character select](preview.jpg)
 
-![Alter Ego character select, vertical version](preview-poster.jpg)
+![Alter Egos character select, vertical version](preview-poster.jpg)
 
 ## Controls
 

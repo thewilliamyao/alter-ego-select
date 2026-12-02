@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Alter Ego Character Select</title>
+<title>Alter Egos Character Select</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Audiowide&family=Exo+2:ital,wght@0,500;0,600;0,700;0,800;0,900;1,800;1,900&display=swap">
@@ -107,6 +107,11 @@ html,body{height:100%;margin:0;background:#000;overflow:hidden}
 #stage.locked #band .txt span{animation:letterIn .36s cubic-bezier(.2,.9,.3,1) forwards;animation-delay:calc(var(--i) * 45ms + 120ms)}
 #stage.locked #band .sub{animation:appear .3s .5s forwards}
 #stage.locked #band .shine{animation:shine .7s .55s ease-out forwards}
+/* Since Dec 2 (CONFIG.band; William: "let's do place and time in the band"): after a pick the band says when and where instead
+   of READY / PLAYER 1 · name, like the vertical: the date in READY's letters, a little smaller, the hours and the place on two
+   lines under it */
+#band.evt .txt{top:2px;font-size:118px;letter-spacing:12px}
+#band.evt .sub{bottom:16px;font-size:26px;line-height:1.22;letter-spacing:6px;text-align:center}
 @keyframes letterIn{to{opacity:1;transform:none}}
 @keyframes appear{from{opacity:0}to{opacity:1}}
 @keyframes shine{0%{opacity:1;background-position:120% 0}100%{opacity:1;background-position:-20% 0}}
@@ -145,12 +150,13 @@ html,body{height:100%;margin:0;background:#000;overflow:hidden}
 #titlePlate.drawn span{display:block;padding:0;letter-spacing:0;text-shadow:none}
 #titlePlate.waiting{visibility:hidden}
 /* Dec 1: once a fighter is picked, CHARACTER SELECT and the PLAYER 1 bubble show where and when (William: "i also want to see
-   the location and time come up after you select a character"); back to their labels on undo */
+   the location and time come up after you select a character"); back to their labels on undo.
+   Only with CONFIG.pillsEvent (class pevt): off since Dec 2, while the READY band says the place and time (CONFIG.band) */
 #hdrLeft .evt,#ptag .evt{display:none}
-#stage.locked #hdrLeft .lbl,#stage.locked #ptag .lbl{display:none}
-#stage.locked #hdrLeft .evt,#stage.locked #ptag .evt{display:inline}
-#stage.locked #hdrLeft{font-size:26px;animation:pillIn .34s cubic-bezier(.2,.9,.3,1) both}
-#stage.locked #ptag{animation:pillIn .34s .12s cubic-bezier(.2,.9,.3,1) both}
+#stage.pevt.locked #hdrLeft .lbl,#stage.pevt.locked #ptag .lbl{display:none}
+#stage.pevt.locked #hdrLeft .evt,#stage.pevt.locked #ptag .evt{display:inline}
+#stage.pevt.locked #hdrLeft{font-size:26px;animation:pillIn .34s cubic-bezier(.2,.9,.3,1) both}
+#stage.pevt.locked #ptag{animation:pillIn .34s .12s cubic-bezier(.2,.9,.3,1) both}
 @keyframes pillIn{from{clip-path:inset(-20px 100% -20px -20px round 999px)}to{clip-path:inset(-20px -20px -20px -20px round 999px)}}
 #hints{display:flex;gap:22px;align-items:center;font:700 19px/1 var(--hud);letter-spacing:2px;color:var(--lime3);transition:opacity .3s ease}
 #hints kbd{display:inline-block;font:800 17px/1 var(--hud);padding:6px 10px 4px;margin-right:7px;color:var(--ink);border-radius:7px;
@@ -270,7 +276,7 @@ html,body{height:100%;margin:0;background:#000;overflow:hidden}
    fighters: { Name: { epithet:'...', colour:'#hex' } } overrides one fighter.
    ===================================================================== */
 const CONFIG = {
-  gameTitle:   'ALTER EGO',
+  gameTitle:   'ALTER EGOS',   // the show's name, like the poster (William, Dec 2: "we need to add s")
   // the title's look: Rafia's layer effects on the Alter Egos poster's title (title.js), in Neuropol X Bold like hers, with the
   // poster's "2026" beside it in its silver with a black edge
   titleFont:   "700 64px neuropol-x-light, Audiowide, sans-serif",
@@ -280,10 +286,15 @@ const CONFIG = {
   leftLabel:   'CHARACTER SELECT',
   playerLabel: 'PLAYER',
   // what CHARACTER SELECT and the PLAYER 1 bubble say once a fighter is picked (William, Dec 1: "exchange character select and
-  // player 1 with the location and time", "still have the bubbles", "come up after you select a character")
+  // player 1 with the location and time", "still have the bubbles", "come up after you select a character"), when pillsEvent is on
   place:       'THE GARAGE · NYU - 370 JAY ST',
   date:        'DEC 12',
   hours:       '4 - 8 PM',
+  pillsEvent:  false,           // off since the READY band says the place and time (band below), so they aren't on screen twice
+  // since Dec 2 (William: "let's do place and time in the band"): once a fighter is picked the READY band says when and where
+  // instead of READY / PLAYER 1 · name: big = the date in READY's letters, lines = under it. The name stays on the nameplate and
+  // PLAYER 1 in its bubble. null brings READY back
+  band:        { big: 'DEC 12', lines: ['4 - 8 PM', 'THE GARAGE · NYU - 370 JAY ST'] },
   readyText:   'READY',
   randomName:  'RANDOM',
   randomTag:   'Fate decides',
@@ -352,12 +363,16 @@ let titleReal = false;
 if (window.AlterEgoTitle) {
   plate.classList.add('waiting');
   const wait = new Promise(ok => setTimeout(ok, CONFIG.titleWait));
-  Promise.race([document.fonts.load(CONFIG.titleFont, 'ALTEREGO').catch(() => {}), wait]).then(() => { titleReal = titleInFont(); drawTitle(true); });
+  Promise.race([document.fonts.load(CONFIG.titleFont, 'ALTEREGOS').catch(() => {}), wait]).then(() => { titleReal = titleInFont(); drawTitle(true); });
   document.fonts.addEventListener?.('loadingdone', () => { if (!titleReal && titleK && titleInFont()) { titleReal = true; drawTitle(true); } });
 }
 $('#randLabel').textContent = CONFIG.randomName;
 $('#vstrip div').textContent = `${CONFIG.gameTitle} ✦ SELECT YOUR FIGHTER ✦ `.repeat(8);
-$('#band .txt').innerHTML = [...CONFIG.readyText].map((ch, i) => `<span style="--i:${i}">${ch === ' ' ? '&nbsp;' : attr(ch)}</span>`).join('');
+const BAND = CONFIG.band;   // the place and time in the READY band (null: READY / PLAYER 1 · name)
+$('#band').classList.toggle('evt', !!BAND);
+stage.classList.toggle('pevt', !!CONFIG.pillsEvent);
+$('#band .txt').innerHTML = [...(BAND ? BAND.big : CONFIG.readyText)].map((ch, i) => `<span style="--i:${i}">${ch === ' ' ? '&nbsp;' : attr(ch)}</span>`).join('');
+if (BAND) $('#band .sub').innerHTML = BAND.lines.map(s => `<div>${attr(s)}</div>`).join('');
 $('#txtRingPath').textContent = `${CONFIG.randomName} SELECT ✦ `.repeat(4);
 $('#txtRingPath').setAttribute('textLength', String(Math.round(2 * Math.PI * 214 - 6)));
 if (!CONFIG.showHints) stage.classList.add('nohints');
@@ -618,8 +633,8 @@ function nav(dx, dy) {
   }
   if (best === null) bump(); else select(best);
 }
-function fitSub() {   // a long alter ego name shrinks the PLAYER 1 line to READY's width
-  const el = $('#band .sub'), max = $('#band .txt').offsetWidth;
+function fitSub() {   // a long alter ego name shrinks the PLAYER 1 line to READY's width (the place: to about READY's old width)
+  const el = $('#band .sub'), max = Math.max($('#band .txt').offsetWidth, BAND ? 740 : 0);
   el.style.fontSize = '';
   const w = el.scrollWidth;
   if (w > max) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * max / w).toFixed(1) + 'px';
@@ -628,7 +643,7 @@ function lock(k) {
   locked = true;
   sound.pick(ROSTER[k].dir);   // the hit, then the announcer calls the name
   stage.classList.add('locked');
-  $('#band .sub').textContent = `${CONFIG.playerLabel} 1 · ${ROSTER[k].name.toUpperCase()}`;
+  if (!BAND) $('#band .sub').textContent = `${CONFIG.playerLabel} 1 · ${ROSTER[k].name.toUpperCase()}`;
   fitSub();
   badgeEls[k].textContent = 'OK';
   playSelected(k);
