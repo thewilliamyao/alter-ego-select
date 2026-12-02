@@ -7,6 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Audiowide&family=Exo+2:ital,wght@0,500;0,600;0,700;0,800;0,900;1,800;1,900&display=swap">
+<!-- Neuropol X Regular + Bold (Rafia's poster font, Dec 1): the Adobe Fonts web project "Alter Ego Select" in William's Adobe
+     account. Adobe's licence allows it only through this embed code (no copies of the files); its CSS family is neuropol-x-light. -->
+<link rel="stylesheet" href="https://use.typekit.net/ski2nnt.css">
 <style>
 /* Alter Ego character select, poster version: a vertical 1080x1920 stage (for vertical video).
    Layout of the first poster version (poster-v1.html): a ring on the right edge, two rows of cards fanned around
@@ -18,7 +21,7 @@
   --bg:#0a0a09; --ink:#0a0a09;
   --lime:#accb16; --lime2:#c4e31c; --lime3:#e2f08c; --olive:#4c5c15;
   --pink:#e8408f; --pink2:#ec73aa; --blush:#f7c6de; --cream:#fdf3f8;
-  --title:'Audiowide','Exo 2',sans-serif;
+  --title:'neuropol-x-light','Audiowide','Exo 2',sans-serif;   /* Neuropol X (Adobe Fonts kit above; 400 Regular, 700 Bold) like the poster */
   --hud:'Exo 2','Segoe UI',system-ui,sans-serif;
 }
 html,body{height:100%;margin:0;background:#000;overflow:hidden}
@@ -121,8 +124,10 @@ html,body{height:100%;margin:0;background:#000;overflow:hidden}
 
 /* ---------- title + HUD ---------- */
 #titleBlock{left:54px;top:54px;pointer-events:none}
-#titleBlock h1{margin:0;font:400 168px/.9 var(--title);letter-spacing:4px;background:linear-gradient(180deg,#ffffff 0%,#ffffff 42%,#f3f9c8 50%,#c4e31c 62%,#accb16 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+#titleBlock h1{margin:0;font:400 168px/.9 var(--title);letter-spacing:4px}
+#titleBlock h1:not(.drawn){background:linear-gradient(180deg,#ffffff 0%,#ffffff 42%,#f3f9c8 50%,#c4e31c 62%,#accb16 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 0 1px #000) drop-shadow(4px 5px 0 #000) drop-shadow(0 0 22px rgba(232,64,143,.65))}
+#titleBlock h1.waiting{visibility:hidden}   /* while its font loads (at most titleWait ms) */
 #titleBlock .pills{display:flex;gap:14px;margin-top:22px}
 .pill{display:inline-block;border-radius:999px;padding:11px 20px 9px;font:900 italic 25px/1 var(--hud);letter-spacing:4px;box-shadow:0 0 0 2px #fff,0 0 16px rgba(232,64,143,.6)}
 .pill.lime{color:var(--ink);background:linear-gradient(180deg,#ffffff 0%,#f8fbe0 48%,#dcef7a 52%,#c4e31c 100%)}
@@ -207,12 +212,17 @@ html,body{height:100%;margin:0;background:#000;overflow:hidden}
 <script src="speaker.js"></script>
 <script src="audio/audio.js"></script>
 <script src="sound.js"></script>
+<script src="title.js"></script>
 <script>
 /* =====================================================================
    EDIT HERE. The fighters (order, videos, sizes, colours) come from media/roster.js.
    ===================================================================== */
 const CONFIG = {
   gameTitle:   'ALTER<br>EGO',
+  // the title's look: Rafia's layer effects on the Alter Egos poster's title (title.js), in Neuropol X Bold like hers
+  titleFont:   "700 168px neuropol-x-light, Audiowide, sans-serif",
+  titleSpacing: 0,              // px between letters (4 with Audiowide; Neuropol is wide already, and the poster has none)
+  titleWait:   2500,            // ms the title waits for its font before it's drawn in the stand-in
   selectLabel: 'CHARACTER SELECT',
   playerLabel: 'PLAYER 1',
   readyText:   'READY',
@@ -275,6 +285,32 @@ const EXT = SAFARI ? 'mov' : 'webm';
 
 /* ---------------- static text ---------------- */
 $('#gameTitle').innerHTML = CONFIG.gameTitle;
+// the title, drawn with Rafia's poster effects once its font is in (title.js); drawn again if the stage gets much bigger on screen
+const titleEl = $('#gameTitle');
+let titleK = 0;
+function drawTitle(force) {
+  if (!window.AlterEgoTitle) return;
+  const s = Math.min(vp.clientWidth / 1080, vp.clientHeight / 1920) || 1;
+  const k = Math.min(2, Math.max(1, Math.ceil((window.devicePixelRatio || 1) * s * 2) / 2));   // canvas px per stage px, in halves
+  if (!force && k <= titleK) return;
+  titleK = k;
+  try {
+    AlterEgoTitle.draw(titleEl, { lines: CONFIG.gameTitle.split(/<br\s*\/?>/i), font: CONFIG.titleFont, lineHeight: .9, letterSpacing: CONFIG.titleSpacing, scale: k });
+    titleEl.classList.add('drawn');
+  } catch (e) { console.warn('title:', e); titleEl.innerHTML = CONFIG.gameTitle; titleEl.classList.remove('drawn'); }
+  titleEl.classList.remove('waiting');
+}
+// the font asked for is in when one of its faces has loaded (check() says yes for a font that isn't there at all)
+const titleFam = (CONFIG.titleFont.match(/px\s+["']?([^,"']+)/) || [])[1];
+const titleInFont = () => !!document.fonts && [...document.fonts].some(f => f.family.replace(/["']/g, '').trim() === titleFam && f.status === 'loaded');
+let titleReal = false;
+if (window.AlterEgoTitle) {
+  titleEl.classList.add('waiting');
+  const wait = new Promise(ok => setTimeout(ok, CONFIG.titleWait));
+  Promise.race([document.fonts.load(CONFIG.titleFont, 'ALTEREGO').catch(() => {}), wait]).then(() => { titleReal = titleInFont(); drawTitle(true); });
+  // the font came in late (a slow network): draw it again in that font, once
+  document.fonts.addEventListener?.('loadingdone', () => { if (!titleReal && titleK && titleInFont()) { titleReal = true; drawTitle(true); } });
+}
 $('#selLabel').textContent = CONFIG.selectLabel;
 $('#ptag').textContent = CONFIG.playerLabel;
 $('#randLabel').textContent = CONFIG.randomName;
@@ -658,6 +694,7 @@ function replay() {
 function fit() {
   const s = Math.min(vp.clientWidth / 1080, vp.clientHeight / 1920);
   stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+  if (titleK) drawTitle(false);   // sharper if the stage now shows bigger
 }
 addEventListener('resize', fit);
 fit();
