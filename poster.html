@@ -128,10 +128,20 @@ html,body{height:100%;margin:0;background:#000;overflow:hidden}
 #titleBlock h1:not(.drawn){background:linear-gradient(180deg,#ffffff 0%,#ffffff 42%,#f3f9c8 50%,#c4e31c 62%,#accb16 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 0 1px #000) drop-shadow(4px 5px 0 #000) drop-shadow(0 0 22px rgba(232,64,143,.65))}
 #titleBlock h1.waiting{visibility:hidden}   /* while its font loads (at most titleWait ms) */
-/* the place and time, as on the Alter Egos poster (Dec 1, in place of the CHARACTER SELECT and PLAYER 1 pills) */
-#info{margin-top:18px;font:400 20px/26px var(--title);color:#fff;white-space:nowrap;text-shadow:0 2px 0 #000,0 0 3px #000,0 0 10px rgba(0,0,0,.9)}
-#info div{height:26px}
-#year{position:absolute;left:0;top:0}   /* "2026", placed under the title's last line by drawTitle() */
+#titleBlock .pills{display:flex;gap:14px;margin-top:22px;align-items:flex-start}
+.pill{display:inline-block;border-radius:999px;padding:11px 20px 9px;font:900 italic 25px/1 var(--hud);letter-spacing:4px;box-shadow:0 0 0 2px #fff,0 0 16px rgba(232,64,143,.6);white-space:nowrap}
+.pill.lime{color:var(--ink);background:linear-gradient(180deg,#ffffff 0%,#f8fbe0 48%,#dcef7a 52%,#c4e31c 100%)}
+.pill.pink{color:#fff;background:linear-gradient(180deg,#f190c0 0%,#e8408f 48%,#c42a74 52%,#ee5aa0 100%)}
+/* Dec 1: once a fighter is picked the bubbles show where and when (William: "i also want to see the location and time come up
+   after you select a character"), one above the other in smaller type so the place fits; back to their labels on undo */
+.pill .evt{display:none}
+#stage.locked #titleBlock .pills{flex-direction:column;gap:9px}
+#stage.locked .pill{font-size:21px;letter-spacing:2px;padding:9px 17px 7px;animation:pillIn .34s cubic-bezier(.2,.9,.3,1) both}
+#stage.locked .pill.pink{animation-delay:.12s}
+#stage.locked .pill .lbl{display:none}
+#stage.locked .pill .evt{display:inline}
+@keyframes pillIn{from{clip-path:inset(-20px 100% -20px -20px round 999px)}to{clip-path:inset(-20px -20px -20px -20px round 999px)}}
+#year{position:absolute;left:0;top:0}   /* "2026", to the right of ALTER (placed by drawTitle()) */
 #nameplate{left:54px;bottom:calc(64px + var(--up,0px));display:flex;flex-direction:column;gap:6px;pointer-events:none;isolation:isolate}
 #nameplate::before{content:"";position:absolute;z-index:-1;left:-54px;right:-240px;top:-34px;bottom:-40px;background:linear-gradient(90deg,rgba(8,8,7,.88),rgba(8,8,7,.52) 60%,transparent)}
 #np-epi{display:flex;gap:16px;align-items:baseline;font:800 28px/1 var(--hud);letter-spacing:8px;text-transform:uppercase;color:color-mix(in srgb,var(--c) 85%,#fff);text-shadow:0 0 12px color-mix(in srgb,var(--c) 75%,transparent),0 2px 0 #000}
@@ -195,7 +205,7 @@ html,body{height:100%;margin:0;background:#000;overflow:hidden}
     <div class="q">?</div>
   </div>
 
-  <div id="titleBlock" class="layer"><h1 id="gameTitle"></h1><div id="info"></div><div id="year"></div></div>
+  <div id="titleBlock" class="layer"><h1 id="gameTitle"></h1><div class="pills"><span class="pill lime"><i class="lbl" id="selLabel"></i><i class="evt" id="placeLabel"></i></span><span class="pill pink"><i class="lbl" id="ptag"></i><i class="evt" id="timeLabel"></i></span></div><div id="year"></div></div>
   <div id="nameplate" class="layer">
     <div id="np-epi"><i id="np-no"></i><span id="np-epithet"></span></div>
     <div id="np-name"></div>
@@ -223,11 +233,15 @@ const CONFIG = {
   titleFont:   "700 150px neuropol-x-light, Audiowide, sans-serif",   // 150: as wide as the Nov 29 title (168 px in Audiowide)
   titleSpacing: 0,              // px between letters (4 with Audiowide; Neuropol is wide already, and the poster has none)
   titleWait:   2500,            // ms the title waits for its font before it's drawn in the stand-in
-  // under the title, as on the Alter Egos poster (William, Dec 1: "I think we can exchange character select and player 1 with
-  // the location and time"), and the poster's "2026" in its silver with a black edge, right-aligned under the title's last line
-  info:        ['THE GARAGE', 'NYU - 370 JAY ST', 'DEC 12 · 4 - 8 PM'],
+  selectLabel: 'CHARACTER SELECT',
+  playerLabel: 'PLAYER 1',
+  // what the two bubbles say once a fighter is picked (William, Dec 1: "exchange character select and player 1 with the location
+  // and time", "still have the bubbles", "come up after you select a character")
+  place:       'THE GARAGE · NYU - 370 JAY ST',
+  time:        'DEC 12 · 4 - 8 PM',
+  // the Alter Egos poster's "2026", in its silver with a black edge, to the right of ALTER ("2026 can go right side of ALTER")
   year:        '2026',
-  yearFont:    "700 44px neuropol-x-light, Audiowide, sans-serif",
+  yearFont:    "700 56px neuropol-x-light, Audiowide, sans-serif",
   readyText:   'READY',
   randomName:  'RANDOM',
   randomTag:   'Fate decides',
@@ -300,25 +314,18 @@ function drawTitle(force) {
   try {
     const t = AlterEgoTitle.draw(titleEl, { lines: CONFIG.gameTitle.split(/<br\s*\/?>/i), font: CONFIG.titleFont, lineHeight: .9, letterSpacing: CONFIG.titleSpacing, scale: k });
     titleEl.classList.add('drawn');
-    placeInfo(t, k);
+    placeYear(t, k);
   } catch (e) { console.warn('title:', e); titleEl.innerHTML = CONFIG.gameTitle; titleEl.classList.remove('drawn'); }
   titleEl.classList.remove('waiting');
 }
-// the place and time start just under the title's last line (Neuropol's capitals sit low in their line); "2026" goes
-// right-aligned under that line with its baseline on the info's last line, as on the poster
+// "2026" to the right of ALTER, on its baseline
 const YEAR_FX = { stroke: { size: 22, color: [10, 10, 10] }, glow: { size: 40, spread: .1, color: [0, 0, 0], opacity: .5 },
                   shadow: { distance: 24, angle: 90, size: 44, spread: .2, color: [0, 0, 0], opacity: .8 } };
-function placeInfo(t, k) {
-  const info = $('#info'), last = t.lines[t.lines.length - 1];
-  info.style.marginTop = Math.round(Math.max(8, last.baseline + t.stroke + 12 - t.box[1])) + 'px';
+function placeYear(t, k) {
   if (!CONFIG.year) return;
-  const y = AlterEgoTitle.draw($('#year'), { lines: [CONFIG.year], font: CONFIG.yearFont, lineHeight: 1, scale: k, fx: YEAR_FX }), yl = y.lines[0];
-  const probe = document.createElement('canvas').getContext('2d'); probe.font = getComputedStyle(info).font;
-  const m = probe.measureText('H'), lh = 26, n = CONFIG.info.length;
-  const asc = m.fontBoundingBoxAscent || 20 * 1.17, desc = m.fontBoundingBoxDescent || 5;
-  const infoBase = info.offsetTop + (n - 1) * lh + (lh - (asc + desc)) / 2 + asc;   // the info's last line's baseline
-  $('#year').style.left = Math.round(last.right - yl.right) + 'px';
-  $('#year').style.top = Math.round(infoBase - yl.baseline) + 'px';
+  const first = t.lines[0], y = AlterEgoTitle.draw($('#year'), { lines: [CONFIG.year], font: CONFIG.yearFont, lineHeight: 1, scale: k, fx: YEAR_FX }), yl = y.lines[0];
+  $('#year').style.left = Math.round(first.right + t.stroke + 22 - yl.left) + 'px';
+  $('#year').style.top = Math.round(first.baseline - yl.baseline) + 'px';
 }
 // the font asked for is in when one of its faces has loaded (check() says yes for a font that isn't there at all)
 const titleFam = (CONFIG.titleFont.match(/px\s+["']?([^,"']+)/) || [])[1];
@@ -331,7 +338,10 @@ if (window.AlterEgoTitle) {
   // the font came in late (a slow network): draw it again in that font, once
   document.fonts.addEventListener?.('loadingdone', () => { if (!titleReal && titleK && titleInFont()) { titleReal = true; drawTitle(true); } });
 }
-$('#info').innerHTML = CONFIG.info.map(l => `<div>${attr(l)}</div>`).join('');
+$('#selLabel').textContent = CONFIG.selectLabel;
+$('#ptag').textContent = CONFIG.playerLabel;
+$('#placeLabel').textContent = CONFIG.place;
+$('#timeLabel').textContent = CONFIG.time;
 $('#randLabel').textContent = CONFIG.randomName;
 $('#band .txt').innerHTML = [...CONFIG.readyText].map((ch, i) => `<span style="--i:${i}">${ch === ' ' ? '&nbsp;' : attr(ch)}</span>`).join('');
 $('#txtRingPath').textContent = `${CONFIG.randomName} SELECT ✦ `.repeat(4);

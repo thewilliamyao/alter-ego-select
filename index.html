@@ -144,10 +144,14 @@ html,body{height:100%;margin:0;background:#000;overflow:hidden}
 #titlePlate.drawn{top:0;height:auto;padding:0;background:none;box-shadow:none;border-radius:0;display:flex;align-items:flex-start;gap:18px}
 #titlePlate.drawn span{display:block;padding:0;letter-spacing:0;text-shadow:none}
 #titlePlate.waiting{visibility:hidden}
-/* the place and time, as on the Alter Egos poster (Dec 1, in place of CHARACTER SELECT and the PLAYER 1 pill) */
-#hdrLeft.info{font:400 19px/24px var(--title);background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff;filter:none;letter-spacing:0;
-  text-shadow:0 2px 0 #000,0 0 3px #000,0 0 10px rgba(0,0,0,.9);white-space:nowrap}
-#ptag.gone{display:none}
+/* Dec 1: once a fighter is picked, CHARACTER SELECT and the PLAYER 1 bubble show where and when (William: "i also want to see
+   the location and time come up after you select a character"); back to their labels on undo */
+#hdrLeft .evt,#ptag .evt{display:none}
+#stage.locked #hdrLeft .lbl,#stage.locked #ptag .lbl{display:none}
+#stage.locked #hdrLeft .evt,#stage.locked #ptag .evt{display:inline}
+#stage.locked #hdrLeft{font-size:26px;animation:pillIn .34s cubic-bezier(.2,.9,.3,1) both}
+#stage.locked #ptag{animation:pillIn .34s .12s cubic-bezier(.2,.9,.3,1) both}
+@keyframes pillIn{from{clip-path:inset(-20px 100% -20px -20px round 999px)}to{clip-path:inset(-20px -20px -20px -20px round 999px)}}
 #hints{display:flex;gap:22px;align-items:center;font:700 19px/1 var(--hud);letter-spacing:2px;color:var(--lime3);transition:opacity .3s ease}
 #hints kbd{display:inline-block;font:800 17px/1 var(--hud);padding:6px 10px 4px;margin-right:7px;color:var(--ink);border-radius:7px;
   background:linear-gradient(180deg,#ffffff 0%,#f8fbe0 45%,#dcef7a 55%,#c4e31c 100%);box-shadow:0 0 0 1px rgba(255,255,255,.9),0 0 10px rgba(196,227,28,.6),inset 0 -2px 3px rgba(0,0,0,.2)}
@@ -273,9 +277,13 @@ const CONFIG = {
   titleWait:   2500,            // ms the title waits for its font before it's drawn in the stand-in
   year:        '2026',
   yearFont:    "700 30px neuropol-x-light, Audiowide, sans-serif",
-  // top left, as on the poster (William, Dec 1: "I think we can exchange character select and player 1 with the location and time")
-  info:        ['THE GARAGE · NYU - 370 JAY ST', 'DEC 12 · 4 - 8 PM'],
-  playerLabel: 'PLAYER',        // the READY band's "PLAYER 1 · NAME"
+  leftLabel:   'CHARACTER SELECT',
+  playerLabel: 'PLAYER',
+  // what CHARACTER SELECT and the PLAYER 1 bubble say once a fighter is picked (William, Dec 1: "exchange character select and
+  // player 1 with the location and time", "still have the bubbles", "come up after you select a character")
+  place:       'THE GARAGE · NYU - 370 JAY ST',
+  date:        'DEC 12',
+  hours:       '4 - 8 PM',
   readyText:   'READY',
   randomName:  'RANDOM',
   randomTag:   'Fate decides',
@@ -311,9 +319,8 @@ const SAFARI = /Safari\//.test(UA) && !/Chrome\/|Chromium\/|CriOS|FxiOS|Edg\//.t
 const EXT = SAFARI ? 'mov' : 'webm';
 
 /* ---------------- static text ---------------- */
-$('#hdrLeft').innerHTML = CONFIG.info.map(l => `<div>${attr(l)}</div>`).join('');
-$('#hdrLeft').classList.add('info');
-$('#ptag').classList.add('gone');   // PLAYER 1 gave way to the time (it's still on the READY band)
+$('#hdrLeft').innerHTML = `<span class="lbl">${attr(CONFIG.leftLabel)}</span><span class="evt">${attr(CONFIG.place)}</span>`;
+$('#ptag').innerHTML = `<span><i class="lbl">${attr(CONFIG.playerLabel)}</i><i class="evt">${attr(CONFIG.date)}</i></span><b><i class="lbl">1</i><i class="evt">${attr(CONFIG.hours)}</i></b>`;
 $('#gameTitle').textContent = CONFIG.gameTitle;
 // the title, drawn with Rafia's poster effects once its font is in (title.js), "2026" beside it on the same baseline; drawn
 // again if the stage gets much bigger on screen
