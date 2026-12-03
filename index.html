@@ -298,7 +298,10 @@ const CONFIG = {
   readyText:   'READY',
   randomName:  'RANDOM',
   randomTag:   'Fate decides',
-  epithet:     'Alter Ego',   // shown above the name when a fighter has none
+  // the line above the name: "No.10 William is" over GOLDEN BOY (William, Dec 3: "replace no.10 alter ego with 'no.10 William
+  // is'"); a fighter without an alter ego name keeps "Alter Ego", since "Tiffany is TIFFANY" would say nothing
+  isLine:      '{real} is',
+  epithet:     'Alter Ego',
   startWith:   0,             // roster index the cursor starts on
   showHints:   true,          // H toggles them (for recording)
   floorX: 480, floorY: 1032,  // where every fighter's feet stand, stage px
@@ -610,7 +613,8 @@ function select(s, mode = 'normal') {
   const f = ROSTER[s], no = String(f.no || s + 1).padStart(2, '0');
   stage.style.setProperty('--c', f.colour);
   $('#heroNum').textContent = no;
-  setPlate('No.' + no, f.epithet || CONFIG.epithet, f.name.toUpperCase(), mode !== 'none' && mode);
+  const above = f.epithet || (f.name !== f.realName ? CONFIG.isLine.replace('{real}', f.realName) : CONFIG.epithet);
+  setPlate('No.' + no, above, f.name.toUpperCase(), mode !== 'none' && mode);
   showFighter(s, mode === 'fast');
   if (mode !== 'none') fig.animate([{ opacity: 0, transform: 'translateX(-60px)' }, { opacity: 1, transform: 'none' }], { duration: mode === 'fast' ? 90 : 240, easing: 'cubic-bezier(.2,.85,.25,1)' });
 }
