@@ -298,9 +298,10 @@ const CONFIG = {
   readyText:   'READY',
   randomName:  'RANDOM',
   randomTag:   'Fate decides',
-  // the line above the name: "No.10 William is" over GOLDEN BOY (William, Dec 3: "replace no.10 alter ego with 'no.10 William
-  // is'"); a fighter without an alter ego name keeps "Alter Ego", since "Tiffany is TIFFANY" would say nothing
-  isLine:      '{real} is',
+  // the line above the name. Dec 3 it read "No.10 William is" over GOLDEN BOY (William: "replace no.10 alter ego with 'no.10
+  // William is'"), undone the same day (William: "undo the 'william is'"): '' keeps "Alter Ego" for everyone; '{real} is'
+  // brings it back (a fighter without an alter ego name keeps "Alter Ego" either way)
+  isLine:      '',
   epithet:     'Alter Ego',
   startWith:   0,             // roster index the cursor starts on
   showHints:   true,          // H toggles them (for recording)
@@ -613,7 +614,7 @@ function select(s, mode = 'normal') {
   const f = ROSTER[s], no = String(f.no || s + 1).padStart(2, '0');
   stage.style.setProperty('--c', f.colour);
   $('#heroNum').textContent = no;
-  const above = f.epithet || (f.name !== f.realName ? CONFIG.isLine.replace('{real}', f.realName) : CONFIG.epithet);
+  const above = f.epithet || (CONFIG.isLine && f.name !== f.realName ? CONFIG.isLine.replace('{real}', f.realName) : CONFIG.epithet);
   setPlate('No.' + no, above, f.name.toUpperCase(), mode !== 'none' && mode);
   showFighter(s, mode === 'fast');
   if (mode !== 'none') fig.animate([{ opacity: 0, transform: 'translateX(-60px)' }, { opacity: 1, transform: 'none' }], { duration: mode === 'fast' ? 90 : 240, easing: 'cubic-bezier(.2,.85,.25,1)' });
