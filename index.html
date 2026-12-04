@@ -193,6 +193,19 @@ html,body{height:100%;margin:0;background:#000;overflow:hidden}
   .r-dash,.r-text,.spark,#vstrip div{animation:none!important}
   #stage.intro *{animation-duration:.01s!important;animation-delay:0s!important}
 }
+/* Safari and iPhones get a zoomed stage (fit(), Dec 4), and WebKit doesn't zoom px stops in gradients (the RANDOM rings
+   vanished): the same circles here, in % of their radius (closest-side), so they scale with the stage */
+#stage.zoomed .r-pastel i{-webkit-mask:radial-gradient(circle closest-side,transparent 84.667%,#000 85%,#000 99.667%,transparent 100%);mask:radial-gradient(circle closest-side,transparent 84.667%,#000 85%,#000 99.667%,transparent 100%)}
+#stage.zoomed .r-pastel .rim{-webkit-mask:radial-gradient(circle closest-side,transparent 98.667%,#000 99%,#000 99.667%,transparent 100%);mask:radial-gradient(circle closest-side,transparent 98.667%,#000 99%,#000 99.667%,transparent 100%)}
+#stage.zoomed .r-core::before{background-image:radial-gradient(circle closest-side,rgba(172,203,22,.45) 31.111%,transparent 42.222%)}
+#stage.zoomed #band .bg::after{background-image:radial-gradient(circle closest-side,rgba(255,255,255,.22) 30%,transparent 40%)}
+/* WebKit draws zoomed text no smaller than 9 px, so these small labels (RANDOM, the 1P/OK badges, the hints, the strip)
+   came out bigger on a phone: each gets 3x more zoom with its px divided by 3; a size under 9 px isn't held up */
+#stage.zoomed .r-core .lbl{zoom:3;font:800 6px/1 var(--hud);letter-spacing:2px;padding-left:2px;text-shadow:0 0 2px #000,0 0 1px #000,0 0.333px 0 #000}
+#stage.zoomed .card .badge{zoom:3;left:-4.667px;top:-5.333px;padding:1.667px 3.667px 1px;border-radius:333px;font:900 italic 7px/1 var(--hud);box-shadow:0 0 0 0.667px #fff,0 0 4.667px rgba(232,64,143,.9),inset 0 -0.667px 1.333px rgba(0,0,0,.25)}
+#stage.zoomed #hints{zoom:3;gap:7.333px;font:700 6.333px/1 var(--hud);letter-spacing:0.667px}
+#stage.zoomed #vstrip div{zoom:3;font:700 6.333px/14.667px var(--hud);letter-spacing:2.667px}
+#stage.zoomed #hints kbd{font:800 5.667px/1 var(--hud);padding:2px 3.333px 1.333px;margin-right:2.333px;border-radius:2.333px;box-shadow:0 0 0 0.333px rgba(255,255,255,.9),0 0 3.333px rgba(196,227,28,.6),inset 0 -0.667px 1px rgba(0,0,0,.2)}
 </style>
 </head>
 <body>
@@ -331,7 +344,8 @@ const attr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').repla
 // Safari plays HEVC with alpha (.mov); everything else plays VP9 with alpha (.webm)
 const UA = navigator.userAgent;
 const SAFARI = /Safari\//.test(UA) && !/Chrome\/|Chromium\/|CriOS|FxiOS|Edg\//.test(UA);
-const EXT = SAFARI ? 'mov' : 'webm';
+const IOS = /iP(hone|ad|od)/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);   // every iPhone/iPad browser is WebKit, Chrome's too
+const EXT = SAFARI || IOS ? 'mov' : 'webm';   // WebKit plays the HEVC clips with their see-through background, not the VP9 ones
 
 /* ---------------- static text ---------------- */
 $('#hdrLeft').innerHTML = `<span class="lbl">${attr(CONFIG.leftLabel)}</span><span class="evt">${attr(CONFIG.place)}</span>`;
@@ -726,9 +740,22 @@ function replay() {
 }
 
 /* ---------------- scale to window ---------------- */
+// Safari, and every browser on an iPhone or iPad (all WebKit), paints a scaled-down element at its full size: under scale()
+// the 1920x1080 stage cost about 75 MB a layer on a 3x iPhone, and a pick's shake, flash and READY band took the page past
+// iOS's memory limit, so iOS reloaded it mid-pick (William, Dec 4). CSS zoom lays the stage out at the size it's shown, so
+// WebKit paints it at screen size (about a third of the memory, measured). Chrome and Firefox keep scale(), which they
+// paint at screen size anyway. ?zoom=1 or ?zoom=0 forces one or the other.
+const ZQ = new URLSearchParams(location.search).get('zoom');
+const ZOOM = ZQ === '1' || (ZQ !== '0' && (SAFARI || IOS) && window.CSS && CSS.supports('zoom', '0.5'));
+if (ZOOM) stage.classList.add('zoomed');
 function fit() {
   const s = Math.min(vp.clientWidth / 1920, vp.clientHeight / 1080);
-  stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+  if (ZOOM) {   // the offsets are zoomed with the stage, so they're given in stage px
+    stage.style.transform = 'none';
+    stage.style.zoom = s;
+    stage.style.left = ((vp.clientWidth - 1920 * s) / 2 / s).toFixed(2) + 'px';
+    stage.style.top = ((vp.clientHeight - 1080 * s) / 2 / s).toFixed(2) + 'px';
+  } else stage.style.transform = `translate(-50%,-50%) scale(${s})`;
   if (titleK) drawTitle(false);   // sharper if the stage now shows bigger
 }
 addEventListener('resize', fit);

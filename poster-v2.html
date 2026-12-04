@@ -116,6 +116,11 @@ html,body{height:100%;margin:0;background:#000;overflow:hidden}
   #speaker{animation:none!important}
   #stage.intro *{animation-duration:.01s!important;animation-delay:0s!important}
 }
+/* WebKit draws zoomed text no smaller than 9 px, so these small labels (RANDOM, the 1P/OK badges, the hints, the strip)
+   came out bigger on a phone: each gets 3x more zoom with its px divided by 3; a size under 9 px isn't held up */
+#stage.zoomed .card .badge{zoom:3;left:-5.333px;top:-6px;padding:2px 4px 1.333px;border-radius:333px;font:400 7px/1 var(--font);letter-spacing:0.667px;box-shadow:0 0 0 1px var(--paper),0 0 0 1.667px var(--lime)}
+#stage.zoomed #hints{zoom:3;left:11.333px;bottom:7.333px;gap:5.333px;font:400 5.667px/1 var(--font);letter-spacing:0.667px}
+#stage.zoomed #hints kbd{font:400 5px/1 var(--font);padding:1.333px 2.333px 1px;margin-right:1.667px;border-radius:1.333px}
 </style>
 </head>
 <body>
@@ -189,7 +194,8 @@ const stage = $('#stage'), shaker = $('#shaker'), fig = $('#fig'), randImg = $('
 const attr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const UA = navigator.userAgent;
 const SAFARI = /Safari\//.test(UA) && !/Chrome\/|Chromium\/|CriOS|FxiOS|Edg\//.test(UA);
-const EXT = SAFARI ? 'mov' : 'webm';
+const IOS = /iP(hone|ad|od)/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);   // every iPhone/iPad browser is WebKit, Chrome's too
+const EXT = SAFARI || IOS ? 'mov' : 'webm';   // WebKit plays the HEVC clips with their see-through background, not the VP9 ones
 const H = CONFIG.hub;
 
 /* seeded random, so the collage is the same every time */
@@ -533,9 +539,22 @@ function replay() {
 }
 
 /* ---------------- scale to window (portrait stage) ---------------- */
+// Safari, and every browser on an iPhone or iPad (all WebKit), paints a scaled-down element at its full size: under scale()
+// the 1080x1920 stage cost about 75 MB a layer on a 3x iPhone, and a pick's shake, flash and READY band took the page past
+// iOS's memory limit, so iOS reloaded it mid-pick (William, Dec 4). CSS zoom lays the stage out at the size it's shown, so
+// WebKit paints it at screen size (about a third of the memory, measured). Chrome and Firefox keep scale(), which they
+// paint at screen size anyway. ?zoom=1 or ?zoom=0 forces one or the other.
+const ZQ = new URLSearchParams(location.search).get('zoom');
+const ZOOM = ZQ === '1' || (ZQ !== '0' && (SAFARI || IOS) && window.CSS && CSS.supports('zoom', '0.5'));
+if (ZOOM) stage.classList.add('zoomed');
 function fit() {
   const s = Math.min(vp.clientWidth / 1080, vp.clientHeight / 1920);
-  stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+  if (ZOOM) {   // the offsets are zoomed with the stage, so they're given in stage px
+    stage.style.transform = 'none';
+    stage.style.zoom = s;
+    stage.style.left = ((vp.clientWidth - 1080 * s) / 2 / s).toFixed(2) + 'px';
+    stage.style.top = ((vp.clientHeight - 1920 * s) / 2 / s).toFixed(2) + 'px';
+  } else stage.style.transform = `translate(-50%,-50%) scale(${s})`;
 }
 addEventListener('resize', fit);
 fit();
