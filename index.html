@@ -206,6 +206,10 @@ html,body{height:100%;margin:0;background:#000;overflow:hidden}
 #stage.zoomed #hints{zoom:3;gap:7.333px;font:700 6.333px/1 var(--hud);letter-spacing:0.667px}
 #stage.zoomed #vstrip div{zoom:3;font:700 6.333px/14.667px var(--hud);letter-spacing:2.667px}
 #stage.zoomed #hints kbd{font:800 5.667px/1 var(--hud);padding:2px 3.333px 1.333px;margin-right:2.333px;border-radius:2.333px;box-shadow:0 0 0 0.333px rgba(255,255,255,.9),0 0 3.333px rgba(196,227,28,.6),inset 0 -0.667px 1px rgba(0,0,0,.2)}
+/* phones (TAPBACK in the script, Dec 6): once a fighter is picked the READY band and the name banner take the taps that land
+   on them, so tapping a banner does nothing while a tap anywhere else undoes the pick; and no grey flash on taps (iOS) */
+#stage.tapback.locked #band,#stage.tapback.locked #nameplate{pointer-events:auto}
+#stage{-webkit-tap-highlight-color:transparent}
 </style>
 </head>
 <body>
@@ -712,6 +716,17 @@ const hubHit = $('.hubhit');
 hubHit.addEventListener('pointerenter', () => { if (!locked && !busy) select(RANDOM); });
 hubHit.addEventListener('click', () => { if (busy) return; if (locked) cancel(); select(RANDOM); confirmSel(); });   // picked: roll again
 stage.addEventListener('contextmenu', e => { e.preventDefault(); cancel(); });
+// Phones (William, Dec 6: "on mobile, when you select a character if you tap away from the banner, it should be as if i
+// clicked esc"): once a fighter is picked, a tap anywhere but the banners undoes the pick, like Esc. The READY band and the
+// name banner take the taps that land on them (CSS: #stage.tapback.locked), so a tap there does nothing; a card or RANDOM
+// still does its own thing (another card switches, the picked card undoes, RANDOM rolls again). Phones = no hover;
+// ?tapback=1 turns it on with a mouse, for tests.
+const TAPBACK = /[?&]tapback=1/.test(location.search) || matchMedia('(hover: none)').matches;
+if (TAPBACK) stage.classList.add('tapback');
+stage.addEventListener('click', e => {
+  if (!TAPBACK || !locked || busy || e.target.closest('.card, .hubhit, #band, #nameplate')) return;
+  cancel();
+});
 
 const DIRS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
 addEventListener('keydown', e => {
