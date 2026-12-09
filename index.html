@@ -103,6 +103,7 @@ html,body{height:100%;margin:0;background:#000;overflow:hidden}
 #band .sub{position:absolute;left:1330px;bottom:14px;transform:translateX(-50%);font:800 30px/1 var(--hud);letter-spacing:11px;color:#fff;white-space:nowrap;opacity:0;text-shadow:0 2px 0 #6e1440,0 0 10px rgba(255,255,255,.5)}
 #band .shine{position:absolute;inset:0;background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);background-size:300% 100%;background-position:120% 0;opacity:0}
 #stage.locked #band{visibility:visible}
+#stage.locked #band.linked{pointer-events:auto;cursor:pointer}   /* CONFIG.eventUrl: a link while it shows (the fighter above lets clicks through) */
 #stage.locked #band .bg{transform:scaleY(1)}
 #stage.locked #band .txt span{animation:letterIn .36s cubic-bezier(.2,.9,.3,1) forwards;animation-delay:calc(var(--i) * 45ms + 120ms)}
 #stage.locked #band .sub{animation:appear .3s .5s forwards}
@@ -312,6 +313,9 @@ const CONFIG = {
   // instead of READY / PLAYER 1 · name: big = the date in READY's letters, lines = under it. The name stays on the nameplate and
   // PLAYER 1 in its bubble. null brings READY back
   band:        { big: 'DEC 12', lines: ['4 - 8 PM', 'THE GARAGE · NYU - 370 JAY ST'] },
+  // the band opens the show's Eventbrite page once a fighter is picked (William, Dec 8: "Make it so that the website versions,
+  // when you click on the banner you go to the eventbrite"): ITP|IMA's "Alter Egos: Audio Visual Showcase", Dec 12. '' turns it off
+  eventUrl:    'https://www.eventbrite.com/e/alter-egos-audio-visual-showcase-tickets-2005644079432',
   readyText:   'READY',
   randomName:  'RANDOM',
   randomTag:   'Fate decides',
@@ -718,7 +722,8 @@ hubHit.addEventListener('click', () => { if (busy) return; if (locked) cancel();
 stage.addEventListener('contextmenu', e => { e.preventDefault(); cancel(); });
 // Phones (William, Dec 6: "on mobile, when you select a character if you tap away from the banner, it should be as if i
 // clicked esc"): once a fighter is picked, a tap anywhere but the banners undoes the pick, like Esc. The READY band and the
-// name banner take the taps that land on them (CSS: #stage.tapback.locked), so a tap there does nothing; a card or RANDOM
+// name banner take the taps that land on them (CSS: #stage.tapback.locked), so a tap there doesn't undo it (the READY band
+// opens the show's Eventbrite page since Dec 8, below; the name banner does nothing); a card or RANDOM
 // still does its own thing (another card switches, the picked card undoes, RANDOM rolls again). Phones = no hover;
 // ?tapback=1 turns it on with a mouse, for tests.
 const TAPBACK = /[?&]tapback=1/.test(location.search) || matchMedia('(hover: none)').matches;
@@ -727,6 +732,15 @@ stage.addEventListener('click', e => {
   if (!TAPBACK || !locked || busy || e.target.closest('.card, .hubhit, #band, #nameplate')) return;
   cancel();
 });
+// The READY band, which says the show's date and place once a fighter is picked, opens its Eventbrite page in a new tab
+// (CONFIG.eventUrl; William, Dec 8). Mouse or tap, any device; only while it shows (#stage.locked #band.linked).
+if (CONFIG.eventUrl) {
+  const band = $('#band');
+  band.classList.add('linked');
+  band.setAttribute('role', 'link');
+  band.setAttribute('aria-label', 'Alter Egos: Audio Visual Showcase on Eventbrite');
+  band.addEventListener('click', () => { if (locked) window.open(CONFIG.eventUrl, '_blank', 'noopener'); });
+}
 
 const DIRS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
 addEventListener('keydown', e => {
