@@ -94,7 +94,7 @@ window.ALTER_EGO_AUDIO = {
  "names": {
   "betty": "audio/names/betty.mp3?v=660f4531",
   "ceren": "audio/names/ceren.mp3?v=10957f9c",
-  "eshaan": "audio/names/eshaan.mp3?v=fba0d3a3",
+  "eshaan": "audio/names/eshaan.mp3?v=4c5ad344",
   "gwen": "audio/names/gwen.mp3?v=f7438467",
   "ian": "audio/names/ian.mp3?v=a175b099",
   "kurt": "audio/names/kurt.mp3?v=489f4335",
@@ -114,7 +114,7 @@ window.ALTER_EGO_AUDIO = {
  "said": {
   "betty": "Doctor Betty and Coriander! [dˈɑktɚ bˈɛɾi ænd kˌɔɹɪˈændɚ!]",
   "ceren": "Cherry Pie! [ʧˈɛɹi pˈI!]",
-  "eshaan": "Eshaan! [iʃˈɑn!]",
+  "eshaan": "The Algorithm! [ðɪ ˈælɡɚɹˌɪθəm!]",
   "gwen": "Balladeer of Cups! [bˌælədˈɪɹ ʌv kˈʌps!]",
   "ian": "Nine one fourteen! [nˈIn wˈʌn fˈɔɹtin!]",
   "kurt": "Acid Rain! [ˈæsɪd ɹˈAn!]",
