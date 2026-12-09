@@ -23,6 +23,7 @@ Earlier looks:
 | Select a fighter | Enter, or click (plays their move) |
 | Back | Esc, right-click, or click or tap the picked fighter again |
 | Switch fighters | Click or tap another fighter |
+| The show's tickets | After a pick, click or tap the date banner (opens the Eventbrite page) |
 | Random fighter | The ring's centre |
 | Hide the hints | H |
 | Replay the intro | R |
