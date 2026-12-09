@@ -287,7 +287,11 @@ const CONFIG = {
   floorX: 330, floorY: 1852,    // the fighter's feet, stage px (before raise)
   raise: 120,                   // the fighter, the READY band and the name banner sit this much higher (William, Nov 29: "a bit higher")
   figScale: 1.18,               // the fighter is drawn this much bigger than in the landscape version
-  lyingX: 500, lyingLift: 330,  // a lying fighter (Nujum): centre x and how far above the floor
+  // a lying fighter (Nujum): her centre x and how far above the floor. Since Dec 8 (William: "the harbinger for the vertical
+  // should just show half of her body and move it in the same line as the banner"): her centre on the stage's left edge, so
+  // half of her shows (her head end; her feet run off the left), her body centred on the READY band's line, before and after
+  // the pick. Measured from her clips: her body is centred in them, its middle 160 px above her anchor. Was 500, 330
+  lyingX: 0, lyingLift: 232,
   ring: { x: 905, y: 800 },     // the ring's centre (its outer rings run off the right edge, like the poster; x ≤ 919 keeps the speaker whole)
   // the two rows of cards; each runs from arc[0] to arc[1] (degrees round the ring, 180 = left, 270 = up). Nov 29: the outer
   // row starts lower, below the bigger title, and ends above the raised name banner; the inner row is as it was
@@ -299,14 +303,15 @@ const CONFIG = {
   // can (William, Nov 28). [x, y, scale] in stage px, the scale about the feet; fighters not listed stay put.
   // Found by measuring every frame of each selected move against the text; William's freeze and Nujum lying down
   // can't clear it by stepping left alone: he also shrinks a little and drops 30 px (the tip of his flame leaves the
-  // screen), and she rises to lie on top of the band (William: "move nujum up instead of the bottom right corner").
+  // screen), and she rose to lie on top of the band (William: "move nujum up instead of the bottom right corner") until Dec 8:
+  // since then she lies in the band's line, half off the left edge and clear of the date (lyingX above), so she doesn't move.
   // A 4th value waits until the move has played that many seconds before stepping aside, for a move that needs the room
   // on the left first (tools/ready_moves.py says when). Made for Galt on Nov 30 ("make sure galt never leaves the screen
   // when he is selected": stepping 290 px at once pushed his kick 207 px off); since his move plays on the spot
   // (IN_PLACE in build_media.py, "keep that movement all in the same place") -60 at once is enough and keeps him on screen.
   // Nnenna steps right (+60, Nov 30): her spin and crouch dipped 43 px past the left edge, and she now melts into a puddle
   // there (PUDDLE in build_media.py) that spreads to the right; the puddle lies below READY.
-  ready: { nujum: [-30, -180], ian: [-50], tiffany: [-80], rafia: [-140], nnenna: [60], ceren: [-190], noora: [-60], betty: [-70],
+  ready: { ian: [-50], tiffany: [-80], rafia: [-140], nnenna: [60], ceren: [-190], noora: [-60], betty: [-70],
            william: [-240, 30, .9], max: [-220], ryan: [-50], eshaan: [-160], kurt: [-160], lingwu: [-20], seeha: [-60],
            galt: [-60], hew: [-70] },
   readyMs: 420,                 // how long the step aside takes
