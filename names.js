@@ -24,3 +24,16 @@ window.ALTER_EGO_NAMES = {
   seeha: 'Seo',
   hew: 'Cħairman Hew',
 };
+
+/* The show order (Dec 8), and with it every fighter's number ("No.05" on the name plates). Act 1: the harbinger, Let's Start
+   Again, Vessel, Dr. Dell, Golden Boy; Act 2: Seo, Chairman Hew, Dr. Betty & Coriander, Eshaan, Cherry Pie; Act 3: ENNØIA,
+   NneoNnoir, Acid Rain, Daisy Chainbreaker, 9114. The fighters who aren't in it come after, in their roster order (16 Tiffany,
+   17 Gwen, 18 Galt), and a fighter added later and not listed gets the next number. Only the numbers follow it: the cards keep
+   their places (media/roster.js's order). Keyed like the names. */
+window.ALTER_EGO_SHOW_ORDER = ['nujum', 'lingwu', 'ryan', 'max', 'william', 'seeha', 'hew', 'betty', 'eshaan', 'ceren',
+  'noora', 'nnenna', 'kurt', 'rafia', 'ian', 'tiffany', 'gwen', 'galt'];
+(() => {   // renumber media/roster.js's fighters (every page loads it just before this file)
+  const order = window.ALTER_EGO_SHOW_ORDER, fighters = (window.ALTER_EGO_MEDIA || {}).fighters || [];
+  let next = order.length;
+  for (const f of fighters) { const i = order.indexOf(f.dir); f.no = i >= 0 ? i + 1 : ++next; }
+})();

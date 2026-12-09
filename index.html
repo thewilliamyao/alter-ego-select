@@ -776,10 +776,10 @@ function fit() {
 addEventListener('resize', fit);
 fit();
 
-// ?start=gwen or ?start=7 opens on that fighter (handy for recordings)
+// ?start=gwen or ?start=17 (Gwen's No.) opens on that fighter (handy for recordings)
 const q = new URLSearchParams(location.search).get('start');
 let start = CONFIG.startWith | 0;
-if (q) start = isNaN(+q) ? ROSTER.findIndex(f => [f.name, f.realName, f.dir].some(n => String(n).toLowerCase() === q.toLowerCase())) : +q - 1;
+if (q) start = isNaN(+q) ? ROSTER.findIndex(f => [f.name, f.realName, f.dir].some(n => String(n).toLowerCase() === q.toLowerCase())) : ROSTER.findIndex(f => f.no === +q);   // a number is the fighter's No. (the show order since Dec 8)
 select(Math.min(Math.max(start, 0), N - 1), 'none');
 document.fonts && document.fonts.ready.then(fitName);
 // warm every fighter's idle loop in the background, one at a time, after the intro
